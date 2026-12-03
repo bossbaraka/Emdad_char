@@ -224,3 +224,29 @@ donations on every webhook, so the headline number cannot drift from the ledger.
 4. Restrict `/admin` at the proxy to known networks if possible, and keep the audit log exported off-host.
 5. Rotate `STRIPE_WEBHOOK_SECRET` with the endpoint when rotating the signing secret, so in-flight retries fail
    closed rather than open.
+
+---
+
+## Photography
+
+All photographs in `public/media/gaza/` are real documentary images from the Gaza Strip, sourced during
+development and stored locally (no hotlinking, no stock or AI-generated imagery). They are used to illustrate
+the kinds of programmes the platform manages.
+
+| File | Subject |
+|---|---|
+| `community-kitchen.webp` | Volunteers serving from a community kitchen pot |
+| `food-bowls.jpg` | Children holding bowls for a food distribution |
+| `tent-camp-khan-younis.jpg` | Aerial view of a tent camp, Khan Younis |
+| `tent-camp-unrwa.jpg` | Tent camp beside a residential block |
+| `mobile-clinic-infant.webp` | Health worker and infant inside a clinic tent |
+| `mobile-clinic-mother.webp` | Mother and child at a clinic visit |
+| `water-trucking.jpg` | Families filling containers at a water truck |
+| `water-jerrycans.jpg` | Jerrycans queued at a tanker in a damaged street |
+| `tent-classroom.jpg` | A class in session inside a tent classroom |
+| `tent-school-deir-al-balah.jpg` | Children in a tent school, Deir al-Balah |
+| `food-bowls.jpg`, `bread-ration.jpg`, `food-rafah.jpg` | Food distribution scenes |
+
+**Before production**, replace these with the organisation's own photography or properly licensed agency
+images, and record the credit and licence for each file. Documentary photographs of identifiable people carry
+dignity-and-consent obligations that a demo asset does not satisfy.

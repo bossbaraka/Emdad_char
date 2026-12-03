@@ -28,7 +28,7 @@ export default function HomePage({ params }: { params: { locale: string } }) {
         <div className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=1800&q=60"
+            src="/media/gaza/tent-camp-khan-younis.jpg"
             alt=""
             aria-hidden="true"
             className="h-full w-full object-cover opacity-25"
