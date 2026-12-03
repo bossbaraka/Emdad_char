@@ -1,0 +1,214 @@
+PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS organizations (
+  id TEXT PRIMARY KEY,
+  name_en TEXT NOT NULL, name_ar TEXT NOT NULL,
+  mission_en TEXT NOT NULL, mission_ar TEXT NOT NULL,
+  vision_en TEXT NOT NULL, vision_ar TEXT NOT NULL,
+  email TEXT NOT NULL, phone TEXT NOT NULL,
+  address_en TEXT NOT NULL, address_ar TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sectors (
+  id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE,
+  name_en TEXT NOT NULL, name_ar TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS programs (
+  id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE,
+  title_en TEXT NOT NULL, title_ar TEXT NOT NULL,
+  desc_en TEXT NOT NULL DEFAULT '', desc_ar TEXT NOT NULL DEFAULT '',
+  objectives_en TEXT NOT NULL DEFAULT '', objectives_ar TEXT NOT NULL DEFAULT '',
+  sector_id TEXT REFERENCES sectors(id),
+  status TEXT NOT NULL DEFAULT 'DRAFT',
+  published INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS projects (
+  id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE,
+  title_en TEXT NOT NULL, title_ar TEXT NOT NULL,
+  desc_en TEXT NOT NULL DEFAULT '', desc_ar TEXT NOT NULL DEFAULT '',
+  sector_id TEXT REFERENCES sectors(id),
+  program_id TEXT REFERENCES programs(id),
+  location TEXT NOT NULL DEFAULT 'Gaza',
+  start_date TEXT, end_date TEXT,
+  status TEXT NOT NULL DEFAULT 'PLANNED',
+  target_beneficiaries INTEGER NOT NULL DEFAULT 0,
+  budget INTEGER NOT NULL DEFAULT 0,
+  raised INTEGER NOT NULL DEFAULT 0,
+  spent INTEGER NOT NULL DEFAULT 0,
+  verified_spent INTEGER NOT NULL DEFAULT 0,
+  progress INTEGER NOT NULL DEFAULT 0,
+  image_url TEXT,
+  published INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS activities (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  title_en TEXT NOT NULL, title_ar TEXT NOT NULL,
+  desc_en TEXT NOT NULL DEFAULT '', desc_ar TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'PLANNED'
+);
+
+CREATE TABLE IF NOT EXISTS campaigns (
+  id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE,
+  title_en TEXT NOT NULL, title_ar TEXT NOT NULL,
+  desc_en TEXT NOT NULL DEFAULT '', desc_ar TEXT NOT NULL DEFAULT '',
+  target INTEGER NOT NULL DEFAULT 0,
+  deadline TEXT, status TEXT NOT NULL DEFAULT 'ACTIVE',
+  image_url TEXT,
+  project_id TEXT REFERENCES projects(id),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS donors (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id TEXT PRIMARY KEY,
+  stripe_id TEXT NOT NULL UNIQUE,
+  amount INTEGER NOT NULL, currency TEXT NOT NULL,
+  status TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'PAYMENT_INTENT',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS donations (
+  id TEXT PRIMARY KEY,
+  amount INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'USD',
+  type TEXT NOT NULL DEFAULT 'GENERAL',
+  status TEXT NOT NULL DEFAULT 'PENDING',
+  donor_id TEXT REFERENCES donors(id),
+  donor_name TEXT, donor_email TEXT,
+  project_id TEXT REFERENCES projects(id),
+  campaign_id TEXT REFERENCES campaigns(id),
+  payment_id TEXT REFERENCES payments(id),
+  receipt_sent INTEGER NOT NULL DEFAULT 0,
+  reference TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_donations_status ON donations(status);
+CREATE INDEX IF NOT EXISTS idx_donations_project ON donations(project_id);
+
+CREATE TABLE IF NOT EXISTS beneficiaries (
+  id TEXT PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  national_id TEXT NOT NULL UNIQUE,
+  phone TEXT NOT NULL,
+  family_size INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'REGISTERED',
+  notes TEXT,
+  project_id TEXT REFERENCES projects(id),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_beneficiaries_project ON beneficiaries(project_id);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id TEXT PRIMARY KEY,
+  title_en TEXT NOT NULL, title_ar TEXT NOT NULL,
+  type TEXT NOT NULL,
+  project_id TEXT REFERENCES projects(id),
+  file_url TEXT, published INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS volunteers (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL,
+  email TEXT NOT NULL, phone TEXT NOT NULL,
+  interests TEXT NOT NULL, skills TEXT,
+  status TEXT NOT NULL DEFAULT 'PENDING',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS partners (
+  id TEXT PRIMARY KEY,
+  name_en TEXT NOT NULL, name_ar TEXT NOT NULL,
+  desc_en TEXT NOT NULL DEFAULT '', desc_ar TEXT NOT NULL DEFAULT '',
+  logo_url TEXT, category TEXT NOT NULL, website TEXT
+);
+
+CREATE TABLE IF NOT EXISTS articles (
+  id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE,
+  title_en TEXT NOT NULL, title_ar TEXT NOT NULL,
+  excerpt_en TEXT NOT NULL DEFAULT '', excerpt_ar TEXT NOT NULL DEFAULT '',
+  body_en TEXT NOT NULL DEFAULT '', body_ar TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL, tags TEXT NOT NULL DEFAULT '',
+  image_url TEXT,
+  status TEXT NOT NULL DEFAULT 'DRAFT',
+  author_id TEXT,
+  published_at TEXT,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS media_assets (
+  id TEXT PRIMARY KEY, filename TEXT NOT NULL,
+  url TEXT NOT NULL, mime TEXT NOT NULL,
+  alt_text TEXT, size INTEGER NOT NULL DEFAULT 0,
+  project_id TEXT, article_id TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS inquiries (
+  id TEXT PRIMARY KEY, type TEXT NOT NULL,
+  name TEXT NOT NULL, email TEXT NOT NULL,
+  subject TEXT NOT NULL, message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'NEW',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS roles (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE,
+  label_en TEXT NOT NULL, label_ar TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS permissions (
+  id TEXT PRIMARY KEY, key TEXT NOT NULL UNIQUE,
+  label_en TEXT NOT NULL, label_ar TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS role_permissions (
+  role_id TEXT NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
+  permission_id TEXT NOT NULL REFERENCES permissions(id) ON DELETE CASCADE,
+  PRIMARY KEY (role_id, permission_id)
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  name TEXT NOT NULL,
+  role_id TEXT NOT NULL REFERENCES roles(id),
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id TEXT PRIMARY KEY,
+  user_id TEXT, user_email TEXT,
+  action TEXT NOT NULL, entity TEXT NOT NULL, entity_id TEXT,
+  details TEXT, ip TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS webhook_events (
+  id TEXT PRIMARY KEY,
+  stripe_event_id TEXT NOT NULL UNIQUE,
+  type TEXT NOT NULL,
+  processed INTEGER NOT NULL DEFAULT 0,
+  payload TEXT,
+  created_at TEXT NOT NULL
+);
