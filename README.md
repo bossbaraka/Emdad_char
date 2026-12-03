@@ -250,3 +250,20 @@ the kinds of programmes the platform manages.
 **Before production**, replace these with the organisation's own photography or properly licensed agency
 images, and record the credit and licence for each file. Documentary photographs of identifiable people carry
 dignity-and-consent obligations that a demo asset does not satisfy.
+
+---
+
+## Behind a proxy (preview / reverse proxy)
+
+The app binds `0.0.0.0` and is served behind a TLS-terminating proxy. `request.nextUrl` therefore contains the
+**internal** listen address, so building a redirect from it emits `http://127.0.0.1:3000/...` — a URL the
+browser cannot follow, which presents as a broken preview.
+
+`src/middleware.ts` resolves the public origin from `x-forwarded-host` / `x-forwarded-proto` (falling back to
+`host`) and uses that for every redirect:
+
+- locale prefixing (`/` → `/ar`), preserving the query string
+- the admin guard (`/admin/*` → `/admin/login`), enforced at the edge rather than in a Server Component,
+  because a Server Component redirect is also built against the internal address
+
+All in-app links are relative, and no absolute internal URL is emitted into HTML.
