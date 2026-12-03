@@ -1,0 +1,9 @@
+data/*.db
+data/*.db-*
+.next
+node_modules
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+.env
+npm-debug.log*
+.DS_Store
