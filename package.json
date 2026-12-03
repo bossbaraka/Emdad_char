@@ -2,10 +2,13 @@
   "name": "emdad-char",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",
-    "start": "next start -H 0.0.0.0 -p 3000",
+    "start": "node db/migrate.mjs && next start -H 0.0.0.0 -p ${PORT:-3000}",
     "db:migrate": "node db/migrate.mjs",
     "db:seed": "node db/seed.mjs",
     "db:reset": "rm -f data/emdad.db data/emdad.db-* && node db/migrate.mjs && node db/seed.mjs",
