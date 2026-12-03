@@ -11,5 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  // Next.js requires the root document elements. Locale and admin layouts
+  // override lang/dir on their wrappers for English and Arabic subtrees.
+  return (
+    <html lang="ar" dir="rtl">
+      <body>{children}</body>
+    </html>
+  );
 }

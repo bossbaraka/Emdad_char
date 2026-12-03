@@ -1,0 +1,19 @@
+# Render Blueprint — deploy this as a Node.js Web Service, not a Static Site.
+#
+# `npm start` applies the idempotent SQLite schema before Next.js starts and
+# binds to Render's injected PORT. See README.md → Deploying to Render for
+# persistent-disk and safe demo-data notes.
+services:
+  - type: web
+    name: emdad-char
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /ar
+    envVars:
+      # better-sqlite3@13 requires Node >=22; .nvmrc and package.json pin it.
+      - key: DATABASE_PATH
+        value: ./data/emdad.db
+      - key: NOTIFICATIONS_EMAIL
+        value: info@emdad.org

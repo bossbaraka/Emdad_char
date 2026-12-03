@@ -217,13 +217,35 @@ donations on every webhook, so the headline number cannot drift from the ledger.
 
 ## Deployment notes
 
-1. `npm ci && npm run build`, then `npm start` behind a TLS-terminating reverse proxy.
-2. Set `AUTH_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NOTIFICATIONS_EMAIL`. Never commit `.env`.
+1. Install with `npm ci`, build with `npm run build`, then run `npm start` behind a TLS-terminating reverse proxy.
+   The start command applies the idempotent SQLite schema before launching Next.js.
+2. Set `NOTIFICATIONS_EMAIL` for operational notices. Stripe is optional: set `STRIPE_SECRET_KEY` and
+   `STRIPE_WEBHOOK_SECRET` only when enabling live payments. Never commit `.env`. `AUTH_SECRET` remains in the
+   example env file but is not currently read by the application.
 3. Put `data/emdad.db` on a persistent volume and back up nightly with `sqlite3 data/emdad.db ".backup …"`
    (WAL mode is enabled; use `.backup`, not a file copy).
 4. Restrict `/admin` at the proxy to known networks if possible, and keep the audit log exported off-host.
 5. Rotate `STRIPE_WEBHOOK_SECRET` with the endpoint when rotating the signing secret, so in-flight retries fail
    closed rather than open.
+
+### Deploying to Render
+
+The included `render.yaml` describes a **Node.js Web Service**, not a Static Site. Use it as a Blueprint (or copy
+its settings into a Web Service): build with `npm ci && npm run build`, start with `npm start`, and health-check
+`/ar`. Render assigns `PORT` at runtime; the start script reads it, so do not hardcode a port in the dashboard.
+The app needs Node 22 for `better-sqlite3` 13; `.nvmrc` pins 22.22.3 and `package.json` restricts the runtime to the 22.x line.
+
+The default Blueprint uses Render's free plan and `./data/emdad.db`. Free instances have ephemeral storage and can
+sleep while idle: the first request after a sleep may take a while, and **SQLite data can be lost on a redeploy or
+restart**. For durable production data, use a plan that supports a persistent disk, mount it (for example) at
+`/var/data`, and set `DATABASE_PATH=/var/data/emdad.db` in the Render dashboard. Keep a single instance when using
+SQLite and back up the database regularly.
+
+The app creates the schema on startup but intentionally does not seed production with demo records. The
+`npm run db:seed` command creates demo content and the well-known `admin@emdad.org` / `Admin123!` account; use it
+only in an isolated demo environment, never on a public production service. Configure real payment keys in Render
+only if Stripe is being enabled. Render's free plan can also spin down an idle service; a slow first response after
+inactivity is expected and is different from a failed deployment.
 
 ---
 
