@@ -112,6 +112,7 @@ export const dictionaries = {
       subtitle: "Long-term organizational programs addressing structural humanitarian needs.",
       detailObjectives: "Program objectives",
       relatedProjects: "Projects in this program",
+      projectCount: "projects in this track",
       sector: "Sector",
     },
     projects: {
@@ -448,6 +449,7 @@ export const dictionaries = {
       subtitle: "برامج مؤسسية طويلة الأمد تعالج الاحتياجات الإنسانية الهيكلية.",
       detailObjectives: "أهداف البرنامج",
       relatedProjects: "المشاريع ضمن هذا البرنامج",
+      projectCount: "مشاريع ضمن هذا المسار",
       sector: "القطاع",
     },
     projects: {

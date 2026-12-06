@@ -58,8 +58,9 @@ export function ContactForm({ dict, locale }: { dict: Dictionary; locale: Locale
 
   if (status === "success") {
     return (
-      <div className="rounded-xl2 border border-emerald-200 bg-emerald-50 p-6" role="status">
-        <p className="font-semibold text-emerald-900">{dict.contact.success}</p>
+      <div className="border border-rule border-s-2 border-s-brand-600 bg-paper p-5" role="status">
+        <p className="text-kicker font-semibold uppercase text-brand-700">{dict.common.sent}</p>
+        <p className="mt-1.5 text-small text-ink-soft">{dict.contact.success}</p>
       </div>
     );
   }
@@ -89,7 +90,7 @@ export function ContactForm({ dict, locale }: { dict: Dictionary; locale: Locale
         <textarea id="inq-message" name="message" rows={6} className="field resize-y" required minLength={10} />
       </Field>
       {status === "error" && (
-        <p className="text-sm text-rose-700" role="alert">
+        <p className="border-s-2 border-rose-600 bg-rose-50 px-3 py-2 text-small text-rose-900" role="alert">
           {message}
         </p>
       )}
@@ -127,8 +128,9 @@ export function VolunteerForm({ dict }: { dict: Dictionary }) {
 
   if (status === "success") {
     return (
-      <div className="rounded-xl2 border border-emerald-200 bg-emerald-50 p-6" role="status">
-        <p className="font-semibold text-emerald-900">{dict.getInvolved.success}</p>
+      <div className="border border-rule border-s-2 border-s-brand-600 bg-paper p-5" role="status">
+        <p className="text-kicker font-semibold uppercase text-brand-700">{dict.common.sent}</p>
+        <p className="mt-1.5 text-small text-ink-soft">{dict.getInvolved.success}</p>
       </div>
     );
   }
@@ -153,7 +155,7 @@ export function VolunteerForm({ dict }: { dict: Dictionary }) {
         <textarea id="vol-skills" name="skills" rows={4} className="field resize-y" />
       </Field>
       {status === "error" && (
-        <p className="text-sm text-rose-700" role="alert">
+        <p className="border-s-2 border-rose-600 bg-rose-50 px-3 py-2 text-small text-rose-900" role="alert">
           {error}
         </p>
       )}

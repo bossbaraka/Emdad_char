@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { isLocale } from "@/lib/locales";
 import { getDictionary } from "@/lib/i18n";
-import { Section } from "@/components/ui";
+import { Container, Breadcrumb } from "@/components/ui";
 
 export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const params = await pendingParams;
@@ -32,26 +33,57 @@ export default async function PrivacyPage({ params: pendingParams }: { params: P
   const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
+  const ar = locale === "ar";
   const sections = content[locale];
 
   return (
     <>
-      <header className="border-b border-line bg-white">
-        <div className="container-page max-w-3xl py-14">
-          <h1 className="h1 text-3xl sm:text-4xl">{dict.footer.privacy}</h1>
-          <p className="mt-3 text-sm text-ink-muted">{locale === "ar" ? "آخر تحديث: ديسمبر 2025" : "Last updated: December 2025"}</p>
-        </div>
+      <header className="border-b border-rule bg-white">
+        <Container width="narrow" className="pb-8 pt-8">
+          <Breadcrumb items={[{ href: `/${locale}`, label: dict.nav.home }, { label: dict.footer.privacy }]} />
+          <p className="kicker mt-8">{ar ? "قانوني" : "Legal"}</p>
+          <h1 className="mt-3 font-display text-[1.9rem] font-semibold tracking-tight text-ink sm:text-[2.4rem]">
+            {dict.footer.privacy}
+          </h1>
+          <p className="mt-3 text-micro text-ink-muted">
+            {ar ? "آخر تحديث: ديسمبر ٢٠٢٥" : "Last updated: December 2025"}
+          </p>
+        </Container>
       </header>
-      <Section tone="cream">
-        <div className="mx-auto max-w-3xl space-y-8">
-          {sections.map(([title, body]) => (
-            <div key={title}>
-              <h2 className="h3 mb-2">{title}</h2>
-              <p className="prose-body">{body}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
+
+      <article className="bg-white">
+        <Container width="narrow" className="py-12">
+          <nav aria-label={ar ? "محتويات الصفحة" : "On this page"} className="mb-10 border-y border-rule py-4">
+            <ol className="grid gap-1.5 text-small sm:grid-cols-2">
+              {sections.map(([title], i) => (
+                <li key={title}>
+                  <a href={`#s-${i + 1}`} className="text-ink-soft underline decoration-rule underline-offset-4 hover:text-brand-700 hover:decoration-brand-400">
+                    <span className="tabular pe-2 text-clay-400">{String(i + 1).padStart(2, "0")}</span>
+                    {title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div className="space-y-8">
+            {sections.map(([title, body], i) => (
+              <section key={title} id={`s-${i + 1}`} className="scroll-mt-24 border-t border-rule pt-6 first:border-t-0 first:pt-0">
+                <h2 className="font-display text-h4 font-semibold text-ink">
+                  <span className="tabular pe-2 text-clay-400">{String(i + 1).padStart(2, "0")}</span>
+                  {title}
+                </h2>
+                <p className="mt-2 text-[1rem] leading-[1.8] text-ink-soft">{body}</p>
+              </section>
+            ))}
+          </div>
+
+          <footer className="mt-10 border-t border-rule pt-5 text-small text-ink-muted">
+            {ar ? "لأي سؤال حول هذه السياسة، " : "Questions about this policy, "}
+            <Link href={`/${locale}/contact`} className="link">{ar ? "تواصل معنا" : "contact us"}</Link>.
+          </footer>
+        </Container>
+      </article>
     </>
   );
 }

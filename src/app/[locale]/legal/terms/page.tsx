@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/locales";
 import { getDictionary } from "@/lib/i18n";
-import { Section } from "@/components/ui";
+import Link from "next/link";
+import { Container, Breadcrumb } from "@/components/ui";
 
 export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const params = await pendingParams;
@@ -30,25 +31,40 @@ export default async function TermsPage({ params: pendingParams }: { params: Pro
   const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
+  const ar = locale === "ar";
   const sections = content[locale];
 
   return (
     <>
-      <header className="border-b border-line bg-white">
-        <div className="container-page max-w-3xl py-14">
-          <h1 className="h1 text-3xl sm:text-4xl">{dict.footer.terms}</h1>
-        </div>
+      <header className="border-b border-rule bg-white">
+        <Container width="narrow" className="pb-8 pt-8">
+          <Breadcrumb items={[{ href: `/${locale}`, label: dict.nav.home }, { label: dict.footer.terms }]} />
+          <p className="kicker mt-8">{ar ? "قانوني" : "Legal"}</p>
+          <h1 className="mt-3 font-display text-[1.9rem] font-semibold tracking-tight text-ink sm:text-[2.4rem]">
+            {dict.footer.terms}
+          </h1>
+        </Container>
       </header>
-      <Section tone="cream">
-        <div className="mx-auto max-w-3xl space-y-8">
-          {sections.map(([title, body]) => (
-            <div key={title}>
-              <h2 className="h3 mb-2">{title}</h2>
-              <p className="prose-body">{body}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
+
+      <article className="bg-white">
+        <Container width="narrow" className="py-12">
+          <div className="space-y-8">
+            {sections.map(([title, body], i) => (
+              <section key={title} className="border-t border-rule pt-6 first:border-t-0 first:pt-0">
+                <h2 className="font-display text-h4 font-semibold text-ink">
+                  <span className="tabular pe-2 text-clay-400">{String(i + 1).padStart(2, "0")}</span>
+                  {title}
+                </h2>
+                <p className="mt-2 text-[1rem] leading-[1.8] text-ink-soft">{body}</p>
+              </section>
+            ))}
+          </div>
+          <footer className="mt-10 border-t border-rule pt-5 text-small text-ink-muted">
+            {ar ? "للتواصل بشأن هذه الشروط، " : "About these terms, "}
+            <Link href={`/${locale}/contact`} className="link">{ar ? "تواصل معنا" : "contact us"}</Link>.
+          </footer>
+        </Container>
+      </article>
     </>
   );
 }

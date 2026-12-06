@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, pick } from "@/lib/locales";
 import { getDictionary } from "@/lib/i18n";
-import { formatDate, formatMoney, formatNumber, percent } from "@/lib/money";
-import { Section, ProgressBar, Pill } from "@/components/ui";
-import { StatusPill, CampaignCard } from "@/components/cards";
-import { ArrowRight, Check, Shield } from "@/components/icons";
+import { formatDate, formatDateShort, formatMoney, formatNumber, percent } from "@/lib/money";
+import { Container, Breadcrumb, ProgressBar, Pill, VerifyMark } from "@/components/ui";
+import { StatusPill } from "@/components/cards";
+import { ArrowRight, Check } from "@/components/icons";
 import {
   getProjectBySlug,
   listProjectActivities,
@@ -24,12 +24,28 @@ export async function generateMetadata({ params: pendingParams }: { params: Prom
   return { title: pick(project, "title", locale), description: pick(project, "desc", locale).slice(0, 160) };
 }
 
+/*
+ * Project record.
+ *
+ * The page is organised like a project file rather than a landing page:
+ *
+ *   header        — identity, status, location, and the one action;
+ *   financials    — a four-line ledger above the fold of the body column, with
+ *                   the verification state of each figure printed beside it;
+ *   narrative     — what the project does;
+ *   activities    — the delivery steps and their state;
+ *   documents     — published reporting, or an explicit "not yet published";
+ *   campaigns     — any live appeals attached to this project;
+ *   sidebar       — timeline, designated giving, and the transparency note.
+ */
 export default async function ProjectDetailPage({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }) {
   const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
+  const ar = locale === "ar";
   const project = getProjectBySlug(params.slug);
   if (!project) notFound();
+
   const activities = listProjectActivities(project.id);
   const reports = listProjectReports(project.id);
   const campaigns = getCampaignsForProject(project.id);
@@ -37,177 +53,286 @@ export default async function ProjectDetailPage({ params: pendingParams }: { par
 
   return (
     <>
-      <header className="border-b border-line bg-white">
-        <div className="container-page py-12 sm:py-16">
-          <nav className="mb-6 text-xs text-ink-muted" aria-label="Breadcrumb">
-            <Link href={`/${locale}/projects`} className="hover:underline">
-              {dict.projects.title}
-            </Link>
-            <span className="mx-2">/</span>
-            <span className="text-ink-soft">{pick(project, "title", locale)}</span>
-          </nav>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <StatusPill status={project.status} locale={locale} />
-            {project.sector_name_en && <Pill tone="brand">{pick(project, "sector_name", locale)}</Pill>}
-            {project.program_title_en && (
-              <Link href={`/${locale}/programs/${project.program_slug}`} className="pill bg-line/70 text-ink-soft hover:bg-line">
-                {pick(project, "program_title", locale)}
-              </Link>
-            )}
-          </div>
-          <h1 className="h1 max-w-3xl">{pick(project, "title", locale)}</h1>
-        </div>
-      </header>
+      <header className="border-b border-rule bg-white">
+        <Container className="pb-8 pt-8">
+          <Breadcrumb
+            items={[
+              { href: `/${locale}`, label: dict.nav.home },
+              { href: `/${locale}/projects`, label: dict.projects.title },
+              { label: pick(project, "title", locale) },
+            ]}
+          />
 
-      <div className="border-b border-line bg-white">
-        {project.image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.image_url} alt={pick(project, "title", locale)} className="h-64 w-full object-cover sm:h-96" />
-        )}
-      </div>
-
-      <Section tone="cream">
-        <div className="grid gap-12 lg:grid-cols-[1fr_360px]">
-          <div>
-            <div className="prose-body">
-              <p>{pick(project, "desc", locale)}</p>
+          <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-8">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <StatusPill status={project.status} locale={locale} />
+                {project.sector_name_en && <Pill tone="outline">{pick(project, "sector_name", locale)}</Pill>}
+                {project.program_title_en && project.program_slug && (
+                  <Link
+                    href={`/${locale}/programs/${project.program_slug}`}
+                    className="text-micro text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-600"
+                  >
+                    {pick(project, "program_title", locale)}
+                  </Link>
+                )}
+              </div>
+              <h1 className="h1 mt-4 text-[1.9rem] sm:text-[2.4rem]">{pick(project, "title", locale)}</h1>
+              <p className="mt-3 max-w-2xl text-lede text-ink-soft">{pick(project, "desc", locale)}</p>
             </div>
 
-            <dl className="mt-10 grid grid-cols-2 gap-6 border-y border-line py-6 sm:grid-cols-3">
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{dict.projects.target}</dt>
-                <dd className="mt-1 font-display text-2xl">{formatNumber(project.target_beneficiaries, locale)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{dict.common.location}</dt>
-                <dd className="mt-1 font-display text-2xl">{project.location}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{dict.projects.progress}</dt>
-                <dd className="mt-1 font-display text-2xl">{project.progress}%</dd>
-              </div>
-            </dl>
-
-            <h2 className="h3 mt-10 mb-4">{dict.projects.transparencyNote}</h2>
-            <div className="card overflow-hidden">
-              <table className="w-full text-sm">
-                <caption className="sr-only">{dict.impact.projectsTable}</caption>
-                <thead className="bg-linen text-xs uppercase tracking-wide text-ink-muted">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 text-start font-semibold">{dict.projects.budget}</th>
-                    <th scope="col" className="px-4 py-3 text-start font-semibold">{dict.projects.raised}</th>
-                    <th scope="col" className="px-4 py-3 text-start font-semibold">{dict.projects.spent}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-t border-line">
-                    <td className="px-4 py-4 font-medium">{formatMoney(project.budget, "USD", locale)}</td>
-                    <td className="px-4 py-4 font-medium">{formatMoney(project.raised, "USD", locale)}</td>
-                    <td className="px-4 py-4 font-medium">
-                      {project.verified_spent ? (
-                        formatMoney(project.spent, "USD", locale)
-                      ) : (
-                        <span className="text-ink-muted">{dict.common.unverified}</span>
-                      )}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            {activities.length > 0 && (
-              <>
-                <h2 className="h3 mt-10 mb-4">{dict.projects.activities}</h2>
-                <ul className="space-y-3">
-                  {activities.map((activity) => (
-                    <li key={activity.id} className="card flex items-start gap-3 p-4">
-                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-semibold text-ink">{pick(activity, "title", locale)}</p>
-                        <p className="mt-0.5 text-sm text-ink-muted">{pick(activity, "desc", locale)}</p>
-                      </div>
-                      <span className="ms-auto shrink-0">
-                        <StatusPill status={activity.status} locale={locale} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            {reports.length > 0 && (
-              <>
-                <h2 className="h3 mt-10 mb-4">{dict.projects.reports}</h2>
-                <ul className="divide-y divide-line overflow-hidden rounded-xl2 border border-line bg-white">
-                  {reports.map((report) => (
-                    <li key={report.id} className="flex items-center justify-between gap-4 px-4 py-3.5">
-                      <div>
-                        <p className="text-sm font-medium text-ink">{pick(report, "title", locale)}</p>
-                        <p className="text-xs text-ink-muted">{formatDate(report.created_at, locale)}</p>
-                      </div>
-                      {report.file_url ? (
-                        <a href={report.file_url} className="btn-secondary btn-sm" download>
-                          {dict.reports.download}
-                        </a>
-                      ) : (
-                        <span className="text-xs text-ink-muted">{dict.admin.empty}</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            {campaigns.length > 0 && (
-              <>
-                <h2 className="h3 mt-12 mb-4">{dict.projects.relatedCampaigns}</h2>
-                <div className="grid gap-5 sm:grid-cols-2">
-                  {campaigns.map((campaign) => (
-                    <CampaignCard key={campaign.id} campaign={campaign} locale={locale} dict={dict} />
-                  ))}
+            <aside className="lg:col-span-4">
+              <div className="border border-rule bg-paper p-5">
+                <p className="text-kicker font-semibold uppercase text-ink-muted">
+                  {ar ? "التمويل" : "Funding"}
+                </p>
+                <div className="mt-2 flex items-baseline justify-between gap-3">
+                  <p className="tabular font-display text-[1.75rem] font-semibold leading-none text-ink">
+                    {formatMoney(project.raised, "USD", locale)}
+                  </p>
+                  <span className="tabular text-micro text-ink-muted">/ {formatMoney(project.budget, "USD", locale)}</span>
                 </div>
-              </>
-            )}
-          </div>
-
-          <aside className="space-y-4">
-            <div className="card sticky top-24 p-6">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                {dict.projects.timeline}
-              </p>
-              <p className="mt-2 text-sm text-ink-soft">
-                {formatDate(project.start_date, locale)} — {formatDate(project.end_date, locale)}
-              </p>
-
-              <div className="mt-6 space-y-2">
-                <ProgressBar value={funded} label={dict.projects.progress} />
-                <div className="flex items-baseline justify-between text-sm">
-                  <span className="font-display text-xl">{formatMoney(project.raised, "USD", locale)}</span>
-                  <span className="text-xs text-ink-muted">
-                    / {formatMoney(project.budget, "USD", locale)}
-                  </span>
-                </div>
-                <p className="text-xs text-ink-muted">{dict.common.percent.replace("{{value}}", String(funded))}</p>
-              </div>
-
-              <div className="mt-6 border-t border-line pt-6">
-                <p className="text-sm font-semibold text-ink">{dict.projects.supportTitle}</p>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{dict.projects.supportBody}</p>
+                <ProgressBar value={funded} className="mt-3" label={`${dict.projects.progress}: ${funded}%`} />
+                <p className="mt-2 text-[11px] text-ink-muted">
+                  {dict.common.percent.replace("{{value}}", String(funded))}
+                </p>
                 <Link href={`/${locale}/donate?project=${project.id}`} className="btn-primary mt-4 w-full">
                   {dict.projects.donateButton}
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </Link>
-                <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-muted">
-                  <Shield className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" />
-                  {dict.donate.subtitle}
-                </p>
+                <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">{dict.projects.supportBody}</p>
               </div>
-            </div>
-          </aside>
+            </aside>
+          </div>
+        </Container>
+      </header>
+
+      {project.image_url && (
+        <div className="border-b border-rule bg-sand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={project.image_url}
+            alt={
+              ar
+                ? "صورة موثّقة المصدر تُظهر سياق العمل الميداني في غزة."
+                : "A credited documentary photograph showing the field context in Gaza."
+            }
+            className="photo mx-auto max-h-[440px] w-full max-w-wide object-cover"
+          />
+          <Container className="py-2">
+            <p className="text-[11px] text-ink-muted">
+              {ar ? "صورة توضيحية موثّقة المصدر." : "Illustrative, credited photograph."}{" "}
+              <Link href={`/${locale}/image-credits`} className="link-quiet">
+                {ar ? "المصادر" : "Credits"}
+              </Link>
+            </p>
+          </Container>
         </div>
-      </Section>
+      )}
+
+      <section className="bg-white">
+        <Container className="section-pad">
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-8">
+              {/* Financial ledger, with verification state on every line. */}
+              <div className="rule-label">
+                <span>{ar ? "السجل المالي" : "Financial record"}</span>
+                <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+              </div>
+              <dl className="mt-1 grid gap-0 sm:grid-cols-2">
+                <LedgerRow label={dict.projects.budget} value={formatMoney(project.budget, "USD", locale)} note={ar ? "مُقرّة عند الاعتماد" : "set at approval"} />
+                <LedgerRow
+                  label={dict.projects.raised}
+                  value={formatMoney(project.raised, "USD", locale)}
+                  note={ar ? "محسوب من تبرعات مؤكدة" : "computed from confirmed donations"}
+                  verified
+                />
+                <LedgerRow
+                  label={dict.projects.spent}
+                  value={project.verified_spent ? formatMoney(project.spent, "USD", locale) : (ar ? "بانتظار التحقق" : "Awaiting verification")}
+                  note={ar ? "مُطابَق مع الفواتير" : "reconciled to receipts"}
+                  verified={Boolean(project.verified_spent)}
+                  pending={!project.verified_spent}
+                />
+                <LedgerRow
+                  label={dict.projects.target}
+                  value={formatNumber(project.target_beneficiaries, locale)}
+                  note={ar ? "عدد مستهدف للتخطيط" : "planning target, not a result"}
+                />
+              </dl>
+              <p className="mt-4 max-w-2xl text-[11px] leading-relaxed text-ink-muted">
+                {dict.projects.transparencyNote}
+              </p>
+
+              {/* Narrative */}
+              <div className="mt-12">
+                <div className="rule-label">
+                  <span>{ar ? "وصف العمل" : "What this project does"}</span>
+                  <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+                </div>
+                <div className="prose-body mt-4">
+                  <p>{pick(project, "desc", locale)}</p>
+                </div>
+              </div>
+
+              {/* Activities */}
+              {activities.length > 0 && (
+                <div className="mt-12">
+                  <div className="rule-label">
+                    <span>{dict.projects.activities}</span>
+                    <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+                  </div>
+                  <ol className="mt-1">
+                    {activities.map((activity, i) => (
+                      <li key={activity.id} className="grid grid-cols-[2rem_1fr_auto] items-start gap-3 border-b border-rule py-4">
+                        <span className="tabular pt-0.5 text-micro text-clay-400">{String(i + 1).padStart(2, "0")}</span>
+                        <div>
+                          <p className="text-small font-semibold text-ink">{pick(activity, "title", locale)}</p>
+                          <p className="mt-0.5 text-small text-ink-muted">{pick(activity, "desc", locale)}</p>
+                        </div>
+                        <StatusPill status={activity.status} locale={locale} />
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {/* Documents */}
+              <div className="mt-12">
+                <div className="rule-label">
+                  <span>{dict.projects.reports}</span>
+                  <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+                </div>
+                {reports.length === 0 ? (
+                  <p className="mt-4 border border-dashed border-rule px-4 py-5 text-small text-ink-muted">
+                    {ar
+                      ? "لم تُنشَر أي وثيقة لهذا المشروع بعد. تُضاف الوثائق إلى أرشيف التقارير عند اعتمادها."
+                      : "No document has been published for this project yet. Documents are added to the reports archive once approved."}
+                  </p>
+                ) : (
+                  <ul className="mt-1">
+                    {reports.map((report) => (
+                      <li key={report.id} className="flex flex-col gap-2 border-b border-rule py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="text-small font-medium text-ink">{pick(report, "title", locale)}</p>
+                          <p className="mt-0.5 text-[11px] text-ink-muted">
+                            {report.type}
+                            <span aria-hidden="true" className="px-1.5">·</span>
+                            {formatDateShort(report.created_at, locale)}
+                          </p>
+                        </div>
+                        {report.file_url ? (
+                          <a href={report.file_url} download className="btn-ghost btn-sm shrink-0">
+                            {dict.reports.download}
+                          </a>
+                        ) : (
+                          <span className="shrink-0 text-[11px] text-ink-muted">
+                            {ar ? "غير متاح بعد" : "Not yet available"}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* Campaigns */}
+              {campaigns.length > 0 && (
+                <div className="mt-12">
+                  <div className="rule-label">
+                    <span>{dict.projects.relatedCampaigns}</span>
+                    <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+                  </div>
+                  <ul className="mt-1">
+                    {campaigns.map((campaign) => (
+                      <li key={campaign.id} className="flex items-center justify-between gap-4 border-b border-rule py-4">
+                        <div>
+                          <Link href={`/${locale}/campaigns/${campaign.slug}`} className="text-small font-medium text-ink hover:text-brand-700 hover:underline">
+                            {pick(campaign, "title", locale)}
+                          </Link>
+                          <p className="mt-0.5 text-[11px] text-ink-muted">
+                            {formatMoney(campaign.raised, "USD", locale)} · {dict.campaigns.raisedOf}{" "}
+                            {formatMoney(campaign.target, "USD", locale)}
+                          </p>
+                        </div>
+                        <StatusPill status={campaign.status} locale={locale} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* Sidebar */}
+            <aside className="lg:col-span-4 lg:border-s lg:border-rule lg:ps-10">
+              <div className="lg:sticky lg:top-24">
+                <dl className="space-y-4 text-small">
+                  <div className="border-t border-ink/20 pt-3">
+                    <dt className="text-[11px] text-ink-muted">{dict.projects.timeline}</dt>
+                    <dd className="mt-1 font-medium text-ink">
+                      {formatDateShort(project.start_date, locale)} — {formatDateShort(project.end_date, locale)}
+                    </dd>
+                  </div>
+                  <div className="border-t border-rule pt-3">
+                    <dt className="text-[11px] text-ink-muted">{dict.common.location}</dt>
+                    <dd className="mt-1 font-medium text-ink">{project.location}</dd>
+                  </div>
+                  {project.sector_name_en && (
+                    <div className="border-t border-rule pt-3">
+                      <dt className="text-[11px] text-ink-muted">{dict.programs.sector}</dt>
+                      <dd className="mt-1 font-medium text-ink">{pick(project, "sector_name", locale)}</dd>
+                    </div>
+                  )}
+                  <div className="border-t border-rule pt-3">
+                    <dt className="text-[11px] text-ink-muted">{dict.common.status}</dt>
+                    <dd className="mt-1"><StatusPill status={project.status} locale={locale} /></dd>
+                  </div>
+                  <div className="border-t border-rule pt-3">
+                    <dt className="text-[11px] text-ink-muted">{ar ? "آخر تحديث للسجل" : "Record last updated"}</dt>
+                    <dd className="mt-1 text-ink-soft">{formatDate(project.updated_at, locale)}</dd>
+                  </div>
+                </dl>
+
+                <div className="mt-8 border border-rule bg-paper p-5">
+                  <p className="text-kicker font-semibold uppercase text-ink-muted">
+                    {ar ? "تبرّع مُخصّص" : "Designated giving"}
+                  </p>
+                  <p className="mt-2 text-small leading-relaxed text-ink-soft">{dict.projects.supportBody}</p>
+                  <Link href={`/${locale}/donate?project=${project.id}`} className="btn-secondary mt-4 w-full">
+                    {dict.projects.donateButton}
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                  </Link>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </Container>
+      </section>
     </>
+  );
+}
+
+function LedgerRow({
+  label,
+  value,
+  note,
+  verified,
+  pending,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  verified?: boolean;
+  pending?: boolean;
+}) {
+  return (
+    <div className="border-t border-rule py-4 pe-6">
+      <dt className="text-[11px] text-ink-muted">{label}</dt>
+      <dd className="mt-1 tabular font-display text-h3 font-semibold leading-none text-ink">{value}</dd>
+      <dd className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
+        {note}
+        {verified && <VerifyMark state="verified" />}
+        {pending && <VerifyMark state="pending" />}
+      </dd>
+    </div>
   );
 }
