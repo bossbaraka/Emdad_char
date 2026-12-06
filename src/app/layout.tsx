@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,11 +14,18 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // Next.js requires the root document elements. Locale and admin layouts
-  // override lang/dir on their wrappers for English and Arabic subtrees.
+/**
+ * The document element.
+ *
+ * `lang` and `dir` belong on `<html>`: screen readers, hyphenation and the
+ * `:lang()` styles all read them from the root, and wrapping English content in
+ * `<html lang="ar" dir="rtl">` makes every English page announce itself as
+ * Arabic. The value comes from the middleware, which knows the URL segment.
+ */
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = (await headers()).get("x-emdad-locale") === "en" ? "en" : "ar";
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

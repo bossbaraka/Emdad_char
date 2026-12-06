@@ -30,6 +30,21 @@ function externalUrl(request: NextRequest, pathname: string) {
   return url;
 }
 
+/**
+ * Tell the root layout which direction to document.
+ *
+ * A single app/layout.tsx must own `<html>`, but it has no access to the URL
+ * segment that decides the language. The middleware stamps the resolved
+ * locale onto the request so the root layout can emit `lang`/`dir` in the
+ * first byte of HTML instead of leaving English pages inside
+ * `<html lang="ar" dir="rtl">`. Admin is always English and LTR.
+ */
+function withLocaleHeader(request: NextRequest, locale: "ar" | "en") {
+  const headers = new Headers(request.headers);
+  headers.set("x-emdad-locale", locale);
+  return NextResponse.next({ request: { headers } });
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -44,13 +59,13 @@ export function middleware(request: NextRequest) {
   // origin. Doing it in a Server Component would emit a redirect against the
   // internal listen address, which the browser cannot follow.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    if (request.cookies.get("emdad_session")?.value) return NextResponse.next();
-    if (pathname === "/admin/login") return NextResponse.next();
+    if (request.cookies.get("emdad_session")?.value) return withLocaleHeader(request, "en");
+    if (pathname === "/admin/login") return withLocaleHeader(request, "en");
     return NextResponse.redirect(externalUrl(request, "/admin/login"));
   }
 
   const hasLocale = LOCALES.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
-  if (hasLocale) return NextResponse.next();
+  if (hasLocale) return withLocaleHeader(request, pathname.startsWith("/en") ? "en" : "ar");
 
   // Locale detection: cookie wins, then Accept-Language, then Arabic default.
   const cookieLocale = request.cookies.get("emdad_locale")?.value;

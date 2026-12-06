@@ -41,24 +41,24 @@ export default async function LocaleLayout({
 
   return (
     <div lang={locale} dir={direction(locale)} className="flex min-h-screen flex-col">
-      <ScrollProgress />
-      <SiteHeader locale={locale} dict={dict} />
-      <main id="main" className="flex-1">
-        {children}
-      </main>
-      <ScrollButtons labels={{ up: dict.common.scrollToTop, down: dict.common.scrollToBottom }} />
-      <SiteFooter
-        locale={locale}
-        dict={dict}
-        org={{
-          // No invented fallback: if the organisation record has not been set up
-          // yet, the footer shows the record-missing state rather than a
-          // plausible-looking address that nobody monitors.
-          email: org?.email ?? "",
-          phone: org?.phone ?? "",
-          address: (locale === "ar" ? org?.address_ar : org?.address_en) ?? "Gaza",
-        }}
-      />
+          <ScrollProgress />
+          <SiteHeader locale={locale} dict={dict} />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <ScrollButtons labels={{ up: dict.common.scrollToTop, down: dict.common.scrollToBottom }} />
+          <SiteFooter
+            locale={locale}
+            dict={dict}
+            org={{
+              // No invented fallback: if the organisation record has not been
+              // set up yet, the footer shows the record-missing state rather
+              // than a plausible-looking address that nobody monitors.
+              email: org?.email ?? "",
+              phone: org?.phone ?? "",
+              address: (locale === "ar" ? org?.address_ar : org?.address_en) ?? "Gaza",
+            }}
+          />
     </div>
   );
 }
