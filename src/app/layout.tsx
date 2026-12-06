@@ -5,7 +5,10 @@ export const metadata: Metadata = {
   title: { default: "Emdad Al-Khair Foundation", template: "%s · Emdad Al-Khair" },
   description:
     "Emdad Al-Khair Foundation delivers principled humanitarian assistance across Gaza — food, shelter, health and education.",
-  metadataBase: new URL("https://emdad.example"),
+  // Canonical URLs must come from the deployment. Using a placeholder domain
+  // would publish wrong canonical links and social previews, so it is only set
+  // when the environment actually knows its public address.
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
   openGraph: { type: "website", siteName: "Emdad Al-Khair Foundation" },
   robots: { index: true, follow: true },
 };

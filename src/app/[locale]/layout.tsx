@@ -51,8 +51,11 @@ export default async function LocaleLayout({
         locale={locale}
         dict={dict}
         org={{
-          email: org?.email ?? "info@emdad.org",
-          phone: org?.phone ?? "+970 8 282 4400",
+          // No invented fallback: if the organisation record has not been set up
+          // yet, the footer shows the record-missing state rather than a
+          // plausible-looking address that nobody monitors.
+          email: org?.email ?? "",
+          phone: org?.phone ?? "",
           address: (locale === "ar" ? org?.address_ar : org?.address_en) ?? "Gaza",
         }}
       />

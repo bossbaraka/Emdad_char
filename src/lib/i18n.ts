@@ -53,7 +53,7 @@ export const dictionaries = {
       beneficiaries: "{{count}} beneficiaries",
       noResults: "Nothing published here yet.",
       years: "Years of service",
-      verifyNote: "Figures shown are verified organizational records.",
+      verifyNote: "Figures are drawn from confirmed donation records and reconciled spend.",
       unverified: "Awaiting verification",
       scrollToTop: "Back to top",
       scrollToBottom: "Go to end of page",
@@ -64,15 +64,15 @@ export const dictionaries = {
     },
     home: {
       eyebrow: "Gaza, Palestine",
-      heroTitle: "A roof that holds. Water that is clean. A child back in class.",
+      heroTitle: "Food, water, shelter, health and education — delivered in Gaza, by people who live here.",
       heroSub:
         "Emdad runs food distributions, community kitchens, mobile clinics, water trucking and catch-up classes across the Gaza Strip. Our teams and our warehouse are in Gaza.",
       heroCta: "Support a campaign",
       heroSecondary: "See the projects",
       statsTitle: "Where the money stands",
       statsSub: "Every figure below is drawn from confirmed donations and verified spend, updated as payments clear.",
-      programsTitle: "Five programmes",
-      programsSub: "Each one has a published budget, a named field lead and quarterly reporting.",
+      programsTitle: "Our programmes",
+      programsSub: "Each programme carries published objectives, linked projects and quarterly reporting.",
       campaignsTitle: "Open campaigns",
       campaignsSub: "Costed in units you can check: $120 for a shelter kit, $15 for ten hot meals.",
       newsTitle: "From the field",
@@ -144,6 +144,8 @@ export const dictionaries = {
       closed: "Campaign closed",
       none: "No campaigns are open right now. The general fund accepts donations year-round.",
       updates: "Campaign updates",
+      unitNote:
+        "Costed unit breakdowns are published with each appeal once procurement for that line is confirmed. Donations to this appeal enter the general programme budget for the linked project.",
     },
     donate: {
       title: "Make a donation",
@@ -168,7 +170,7 @@ export const dictionaries = {
       allocationBody:
         "Restricted gifts go only to the project or campaign you chose, and are reported against it. Unrestricted gifts are allocated monthly by the programmes committee across the five sectors according to the latest needs assessment — and we publish how the split was made.",
       taxNote:
-        "Emdad is a registered charitable foundation. Tax deductibility depends on your country of residence.",
+        "Emdad accepts donations as a humanitarian organisation. Tax deductibility depends on your country of residence and on whether a valid receipt can be issued there; write to the finance team before giving if you need a deductible receipt.",
       errorAmount: "Please enter an amount of at least 5.",
       errorEmail: "Please enter a valid email address.",
       errorProject: "Please select a project.",
@@ -262,7 +264,7 @@ export const dictionaries = {
       terms: "Terms of use",
       safeguarding: "Safeguarding",
       rights: "All rights reserved.",
-      registration: "Registered charitable foundation · Gaza, Palestine",
+      registration: "Humanitarian organisation · Gaza, Palestine",
     },
     admin: {
       title: "Administration",
@@ -390,7 +392,7 @@ export const dictionaries = {
       beneficiaries: "{{count}} مستفيد",
       noResults: "لا يوجد محتوى منشور بعد.",
       years: "سنوات من الخدمة",
-      verifyNote: "الأرقام المعروضة مسجّلة وموثّقة مؤسسيًا.",
+      verifyNote: "الأرقام مستمدة من تبرعات مؤكدة وإنفاق مُطابَق.",
       unverified: "بانتظار التحقق",
       scrollToTop: "العودة إلى الأعلى",
       scrollToBottom: "الانتقال إلى نهاية الصفحة",
@@ -401,15 +403,15 @@ export const dictionaries = {
     },
     home: {
       eyebrow: "غزة، فلسطين",
-      heroTitle: "سقف يصمد. مياه نظيفة. طفل عاد إلى صفه.",
+      heroTitle: "غذاء ومياه ومأوى وصحة وتعليم — تُسلَّم في غزة، بأيدي من يعيشون فيها.",
       heroSub:
         "تدير إمداد توزيع الغذاء والمطابخ المجتمعية والعيادات المتنقلة ونقل المياه والصفوف التعويضية في أنحاء قطاع غزة. فرقنا ومستودعنا داخل غزة.",
       heroCta: "ادعم حملة",
       heroSecondary: "اطّلع على المشاريع",
-      statsTitle: "أين وصل المال",
+      statsTitle: "حالة التمويل والإنفاق",
       statsSub: "كل رقم أدناه مستمد من تبرعات مؤكدة ونفقات موثّقة، ويُحدَّث مع تأكيد كل دفعة.",
-      programsTitle: "خمسة برامج",
-      programsSub: "لكل برنامج ميزانية منشورة ومسؤول ميداني بالاسم وتقارير ربع سنوية.",
+      programsTitle: "برامجنا",
+      programsSub: "لكل برنامج أهداف منشورة ومشاريع مرتبطة وتقارير ربع سنوية.",
       campaignsTitle: "الحملات المفتوحة",
       campaignsSub: "مُسعّرة بوحدات يمكنك التحقق منها: 120 دولارًا لحقيبة مأوى، و15 دولارًا لعشر وجبات ساخنة.",
       newsTitle: "من الميدان",
@@ -481,6 +483,8 @@ export const dictionaries = {
       closed: "انتهت الحملة",
       none: "لا توجد حملات مفتوحة حاليًا. الصندوق العام يستقبل التبرعات على مدار السنة.",
       updates: "تحديثات الحملة",
+      unitNote:
+        "تُنشر تفاصيل الوحدات المُسعّرة مع كل حملة عند تأكيد الشراء لتلك البنود. تدخل التبرعات لهذه الحملة في موازنة البرنامج المرتبط بالمشروع.",
     },
     donate: {
       title: "تقديم تبرّع",
@@ -504,7 +508,7 @@ export const dictionaries = {
       allocationTitle: "سياسة التخصيص",
       allocationBody:
         "التبرعات المقيّدة تذهب فقط إلى المشروع أو الحملة التي اخترتها ويُبلَّغ عنها ضمنها. أما التبرعات غير المقيّدة فتخصّصها لجنة البرامج شهريًا على القطاعات الخمسة وفق أحدث تقييم للاحتياجات — وننشر كيفية التوزيع.",
-      taxNote: "إمداد مؤسسة خيرية مسجّلة، وإمكانية الخصم الضريبي تعتمد على بلد إقامتك.",
+      taxNote: "تقبل إمداد التبرعات بصفتها مؤسسة إنسانية. ويعتمد حق الخصم الضريبي على بلد إقامتك وعلى إمكانية إصدار إيصال معتمد هناك؛ راسل الفريق المالي قبل التبرع إن كنت بحاجة إلى إيصال معتمد.",
       errorAmount: "يرجى إدخال مبلغ لا يقل عن 5.",
       errorEmail: "يرجى إدخال بريد إلكتروني صحيح.",
       errorProject: "يرجى اختيار مشروع.",
@@ -598,7 +602,7 @@ export const dictionaries = {
       terms: "شروط الاستخدام",
       safeguarding: "الحماية",
       rights: "جميع الحقوق محفوظة.",
-      registration: "مؤسسة خيرية مسجّلة · غزة، فلسطين",
+      registration: "مؤسسة إنسانية · غزة، فلسطين",
     },
     admin: {
       title: "لوحة الإدارة",

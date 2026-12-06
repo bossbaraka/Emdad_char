@@ -11,7 +11,7 @@
     "start": "node db/migrate.mjs && next start -H 0.0.0.0 -p ${PORT:-3000}",
     "db:migrate": "node db/migrate.mjs",
     "db:seed": "node db/seed.mjs",
-    "db:reset": "rm -f data/emdad.db data/emdad.db-* && node db/migrate.mjs && node db/seed.mjs",
+    "db:reset": "node db/reset.mjs && node db/migrate.mjs && node db/seed.mjs",
     "test": "vitest run",
     "test:webhook": "node scripts/test-webhook.mjs"
   },

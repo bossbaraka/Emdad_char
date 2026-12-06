@@ -13,24 +13,39 @@ Built to the accompanying Software Requirements Specification (v1.0).
 ```bash
 npm install
 npm run db:reset     # create the schema and load demo content
+                     # (development only; refuses to run in production)
 npm run dev          # http://localhost:3000
 ```
 
 The site redirects `/` to `/ar` or `/en` based on the `emdad_locale` cookie, then `Accept-Language`, defaulting to Arabic.
 
-### Demo accounts
+### Demo accounts (development and isolated demonstrations only)
 
-| Role | Email | Password |
-|---|---|---|
-| Super Administrator | `admin@emdad.org` | `Admin123!` |
-| Administrator | `ops@emdad.org` | `Admin123!` |
-| Project Manager | `projects@emdad.org` | `Project123!` |
-| Finance Manager | `finance@emdad.org` | `Finance123!` |
-| Media Manager | `media@emdad.org` | `Media123!` |
-| Content Editor | `editor@emdad.org` | `Editor123!` |
+`npm run db:seed` creates fictional content and a set of demo logins. The
+specific passwords are deliberately **not reproduced in this document**, because
+a public repository is the first place anyone looks for credentials. They are
+defined once, at the top of `db/seed.mjs`, and all accounts use the reserved
+`.example` domain (`admin@emdad.example`, `finance@emdad.example`, and so on).
 
-Sign in at `/admin/login`. Sign in as different roles to see the navigation and permissions change — the
-finance manager cannot open Projects, and the content editor cannot create programs.
+Three guards apply:
+
+- the seed **refuses to run** when `NODE_ENV=production` unless `SEED_DEMO=1` is
+  explicitly set, so a production deploy can never acquire these accounts by
+  accident;
+- demo addresses use the reserved `.example` TLD, which cannot receive or send
+  mail, so a stray seed cannot create a working login on a real mail domain;
+- the organisation contact address is read from the `organizations` record and
+  is never substituted with a plausible-looking fallback.
+
+To review role-based access locally:
+
+```bash
+npm run db:reset
+# then read the account list at the top of db/seed.mjs
+```
+
+Sign in at `/admin/login`. Different roles see different navigation: the finance
+manager cannot open Projects, and the content editor cannot approve content.
 
 ### Commands
 
@@ -52,8 +67,16 @@ The interface follows the foundation's visual identity sheet.
 
 **Palette.** Royal Oasis Blue (`brand-600`, `#1B3A63`) is the primary action and artwork colour, Premium Navy
 (`brand-800`, `#0B1E36`) the dark surface for the hero, footer and dark sections, and Light Sky Blue (`sky-100`,
-`#D9E6F4`) the supporting tint. Neutrals are cool rather than sand so the blues read as intentional. Every
-text/background pairing in use clears WCAG AA (lowest measured ratio 5.1:1).
+`#D9E6F4`) the supporting tint. Neutrals are warm paper (`paper #F6F5F1`, `sand #EDEAE2`, `rule #DCD8CE`):
+institutional documents sit on paper stock, and a warm ground stops the navy reading as generic corporate blue.
+
+**Type.** IBM Plex Sans Arabic for both languages (the Arabic face carries a competent Latin companion), with
+Montserrat reserved for the Latin signature line in the masthead and footer. There are three weights in use
+(400/500/600); nothing on the site is set above 3.5rem.
+
+**Figures.** All money and count figures are set in Latin digits with tabular numerals in both languages. A donor
+comparing a total on this site against a receipt or an audit line needs the same glyphs on both.
+Text/background pairs in use clear WCAG AA at their smallest size.
 
 The sheet prints the swatches as `#C27D47`, `#0B25KS` and `#DECAF7`. Those codes are not the colours they
 render — the first two are not valid blues, the last is a magenta-family value, and `#0B25KS` is not valid
@@ -326,45 +349,56 @@ its settings into a Web Service): build with `npm ci && npm run build`, start wi
 `/ar`. Render assigns `PORT` at runtime; the start script reads it, so do not hardcode a port in the dashboard.
 The app needs Node 22 for `better-sqlite3` 13; `.nvmrc` pins 22.22.3 and `package.json` restricts the runtime to the 22.x line.
 
-The default Blueprint uses Render's free plan and `./data/emdad.db`. Free instances have ephemeral storage and can
-sleep while idle: the first request after a sleep may take a while, and **SQLite data can be lost on a redeploy or
-restart**. For durable production data, use a plan that supports a persistent disk, mount it (for example) at
-`/var/data`, and set `DATABASE_PATH=/var/data/emdad.db` in the Render dashboard. Keep a single instance when using
-SQLite and back up the database regularly.
+The Blueprint requests a `starter` instance with a 1 GB disk at `/var/data` and
+`DATABASE_PATH=/var/data/emdad.db`. The free plan cannot attach a disk, so it is only suitable for a demonstration:
+its filesystem is ephemeral and SQLite data disappears on the next deploy or restart. Keep exactly one instance —
+two containers writing the same SQLite file will corrupt it — and back the file up on a schedule.
 
 The app creates the schema on startup but intentionally does not seed production with demo records. The
-`npm run db:seed` command creates demo content and the well-known `admin@emdad.org` / `Admin123!` account; use it
-only in an isolated demo environment, never on a public production service. Configure real payment keys in Render
-only if Stripe is being enabled. Render's free plan can also spin down an idle service; a slow first response after
+`npm run db:seed` command creates demo content and demo logins; it **refuses to run** when `NODE_ENV=production`
+unless `SEED_DEMO=1` is set, and should only ever be used on an isolated demonstration instance. Configure real
+payment keys in Render only if Stripe is being enabled. Render's free plan can also spin down an idle service; a slow first response after
 inactivity is expected and is different from a failed deployment.
 
 ---
 
+## Persistent disk
+
+SQLite lives on disk, so `data/emdad.db` must sit on storage that survives a
+deploy. Render's default filesystem does **not**: a container is rebuilt from the
+image and any writes made at runtime disappear. `render.yaml` therefore mounts a
+1 GB disk at `/var/data` and sets `DATABASE_PATH=/var/data/emdad.db`; the free
+plan cannot attach a disk, which makes it suitable only for demonstration.
+
+Before going live, confirm all three:
+
+1. the service has a disk attached at the mount path in `render.yaml`;
+2. `DATABASE_PATH` points inside that mount, not at the build directory;
+3. backups exist. A single SQLite file has no point-in-time recovery — copy the
+   file on a schedule (Render disk snapshots or a cron job) and test a restore.
+
 ## Photography
 
-All photographs in `public/media/gaza/` are real documentary images from the Gaza Strip, sourced during
-development and stored locally (no hotlinking, no stock or AI-generated imagery). They are used to illustrate
-the kinds of programmes the platform manages.
+The repository ships two photographs in `public/media/gaza/`, both real
+documentary images from the Gaza Strip under CC BY-SA 4.0, with full attribution
+recorded in `src/lib/image-credits.ts` and published at `/ar/image-credits`:
 
-| File | Subject |
-|---|---|
-| `community-kitchen.webp` | Volunteers serving from a community kitchen pot |
-| `food-bowls.jpg` | Children holding bowls for a food distribution |
-| `tent-camp-khan-younis.jpg` | Aerial view of a tent camp, Khan Younis |
-| `tent-camp-unrwa.jpg` | Tent camp beside a residential block |
-| `mobile-clinic-infant.webp` | Health worker and infant inside a clinic tent |
-| `mobile-clinic-mother.webp` | Mother and child at a clinic visit |
-| `water-trucking.jpg` | Families filling containers at a water truck |
-| `water-jerrycans.jpg` | Jerrycans queued at a tanker in a damaged street |
-| `tent-classroom.jpg` | A class in session inside a tent classroom |
-| `tent-school-deir-al-balah.jpg` | Children in a tent school, Deir al-Balah |
-| `food-bowls.jpg`, `bread-ration.jpg`, `food-rafah.jpg` | Food distribution scenes |
+| File | Subject | Photographer |
+|---|---|---|
+| `displacement-khan-younis.jpg` | A father and children travelling a displacement road | Jaber Jehad Badwan |
+| `food-access-rubble.jpg` | A child crossing a street between rubble and debris | Jaber Jehad Badwan |
 
-**Before production**, replace these with the organisation's own photography or properly licensed agency
-images, and record the credit and licence for each file. Documentary photographs of identifiable people carry
-dignity-and-consent obligations that a demo asset does not satisfy.
+**These are illustrative, not documentary evidence of EMDAD operations.** Every
+page that shows one says so in the caption, and the credits page states the same
+in both languages. Do not present them as photographs of this organisation's
+work.
 
----
+**Before production**, replace them with the organisation's own photography, or
+with agency images accompanied by a written licence. Documentary photographs of
+identifiable people carry dignity-and-consent obligations that a freely licensed
+asset does not satisfy: the licence permits republication, it does not consent
+for the person pictured. Where a photograph does show EMDAD's own operations, it
+must be labelled as such — the interface has a caption slot for exactly that.
 
 ## Behind a proxy (preview / reverse proxy)
 

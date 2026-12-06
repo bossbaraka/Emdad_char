@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FormSection, Field, FieldGrid, FormActions, inputClass } from "@/components/admin/form";
 
 export interface CampaignFormValues {
   id?: string;
@@ -44,76 +45,73 @@ export function CampaignForm({
     }
   }
 
-  return (
-    <form onSubmit={onSubmit} className="grid gap-5 xl:grid-cols-[1fr_320px]">
-      <div className="space-y-5">
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Identity</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="cTitleEn" className="label">Title (English) *</label>
-              <input id="cTitleEn" className="field" value={values.titleEn} onChange={(e) => update("titleEn", e.target.value)} required />
-            </div>
-            <div>
-              <label htmlFor="cTitleAr" className="label">Title (Arabic) *</label>
-              <input id="cTitleAr" className="field" dir="rtl" value={values.titleAr} onChange={(e) => update("titleAr", e.target.value)} required />
-            </div>
-            <div>
-              <label htmlFor="cDescEn" className="label">Description (English)</label>
-              <textarea id="cDescEn" rows={4} className="field resize-y" value={values.descEn} onChange={(e) => update("descEn", e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="cDescAr" className="label">Description (Arabic)</label>
-              <textarea id="cDescAr" rows={4} className="field resize-y" dir="rtl" value={values.descAr} onChange={(e) => update("descAr", e.target.value)} />
-            </div>
-          </div>
-        </div>
+  const targetUsd = (values.target / 100).toLocaleString("en-US", { minimumFractionDigits: 2 });
 
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Fundraising</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="cTarget" className="label">Target (minor units)</label>
-              <input id="cTarget" type="number" min={0} className="field" value={values.target} onChange={(e) => update("target", Number(e.target.value))} />
-            </div>
-            <div>
-              <label htmlFor="cDeadline" className="label">Deadline</label>
-              <input id="cDeadline" type="date" className="field" value={values.deadline} onChange={(e) => update("deadline", e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="cStatus" className="label">Status</label>
-              <select id="cStatus" className="field" value={values.status} onChange={(e) => update("status", e.target.value)}>
+  return (
+    <form onSubmit={onSubmit} className="grid gap-2 xl:grid-cols-[1fr_17rem]">
+      <div className="space-y-2">
+        <FormSection index="01" title="Identity" description="The public title of the appeal in both languages.">
+          <FieldGrid>
+            <Field id="cTitleEn" label="Title — English" required>
+              <input id="cTitleEn" className={inputClass} value={values.titleEn} onChange={(e) => update("titleEn", e.target.value)} required />
+            </Field>
+            <Field id="cTitleAr" label="Title — Arabic" required>
+              <input id="cTitleAr" className={inputClass} dir="rtl" value={values.titleAr} onChange={(e) => update("titleAr", e.target.value)} required />
+            </Field>
+            <Field id="cDescEn" label="Description — English">
+              <textarea id="cDescEn" rows={4} className={`${inputClass} resize-y`} value={values.descEn} onChange={(e) => update("descEn", e.target.value)} />
+            </Field>
+            <Field id="cDescAr" label="Description — Arabic">
+              <textarea id="cDescAr" rows={4} className={`${inputClass} resize-y`} dir="rtl" value={values.descAr} onChange={(e) => update("descAr", e.target.value)} />
+            </Field>
+          </FieldGrid>
+        </FormSection>
+
+        <FormSection
+          index="02"
+          title="Fundraising"
+          description="Target, deadline and the project this appeal funds."
+          footer="Raised totals are computed from confirmed donations and are read-only here. A target change is visible on the public page immediately — announce it before editing."
+        >
+          <FieldGrid>
+            <Field id="cTarget" label="Target" hint={`≈ $${targetUsd}`}>
+              <input id="cTarget" type="number" min={0} className={`${inputClass} tabular`} value={values.target} onChange={(e) => update("target", Number(e.target.value))} />
+            </Field>
+            <Field id="cDeadline" label="Deadline" hint="optional">
+              <input id="cDeadline" type="date" className={inputClass} value={values.deadline} onChange={(e) => update("deadline", e.target.value)} />
+            </Field>
+            <Field id="cStatus" label="Lifecycle status">
+              <select id="cStatus" className={inputClass} value={values.status} onChange={(e) => update("status", e.target.value)}>
                 {["DRAFT", "ACTIVE", "COMPLETED", "ARCHIVED"].map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
-            </div>
-            <div>
-              <label htmlFor="cProject" className="label">Linked project (optional)</label>
-              <select id="cProject" className="field" value={values.projectId} onChange={(e) => update("projectId", e.target.value)}>
-                <option value="">Independent campaign</option>
+            </Field>
+            <Field id="cProject" label="Linked project" hint="optional">
+              <select id="cProject" className={inputClass} value={values.projectId} onChange={(e) => update("projectId", e.target.value)}>
+                <option value="">Independent appeal</option>
                 {projects.map((p) => <option key={p.id} value={p.id}>{p.title_en}</option>)}
               </select>
-            </div>
-          </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
-            Raised totals are computed from confirmed donations and are read-only here.
-          </p>
-        </div>
+            </Field>
+          </FieldGrid>
+        </FormSection>
       </div>
 
-      <aside className="space-y-5">
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Appearance</h3>
-          <label htmlFor="cImage" className="label">Campaign image URL</label>
-          <input id="cImage" className="field" value={values.imageUrl} onChange={(e) => update("imageUrl", e.target.value)} placeholder="https://…" dir="ltr" />
-        </div>
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          {message && (
-            <p className={`mb-3 rounded-lg px-3 py-2 text-xs ${message.kind === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700"}`} role="status">
-              {message.text}
-            </p>
-          )}
-          <button type="submit" className="btn-primary w-full" disabled={saving}>{saving ? "Saving…" : "Save campaign"}</button>
-          <a href="/admin/campaigns" className="btn-ghost mt-2 w-full">Cancel</a>
+      <aside className="space-y-2 self-start xl:sticky xl:top-[4.5rem]">
+        <FormSection index="03" title="Appearance">
+          <Field id="cImage" label="Campaign image URL" hint="optional">
+            <input id="cImage" className={inputClass} value={values.imageUrl} onChange={(e) => update("imageUrl", e.target.value)} placeholder="https://…" dir="ltr" />
+          </Field>
+          <p className="text-[10px] leading-relaxed text-ink-muted">
+            Only use an image whose rights and consent position are recorded in the media library.
+          </p>
+        </FormSection>
+
+        <div className="border border-[#DDE0DA] bg-white p-4">
+          <FormActions
+            saving={saving}
+            label={initial.id ? "Save changes" : "Create campaign"}
+            cancelHref="/admin/campaigns"
+            message={message}
+          />
         </div>
       </aside>
     </form>

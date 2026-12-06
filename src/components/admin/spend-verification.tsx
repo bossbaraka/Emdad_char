@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatMoney } from "@/lib/money";
+import { ConfirmAction } from "./confirm";
 
 type Project = {
   id: string;
@@ -46,61 +47,67 @@ export function SpendVerification({ projects }: { projects: Project[] }) {
   if (projects.length === 0) return null;
 
   return (
-    <section className="mb-6 rounded-xl2 border border-line bg-white p-5 shadow-card">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <section className="border border-[#DDE0DA] bg-white">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DDE0DA] px-4 py-2.5">
         <div>
-          <h2 className="text-sm font-semibold text-ink">Finance verification</h2>
-          <p className="mt-1 text-xs text-ink-muted">
+          <h2 className="text-[12px] font-semibold text-ink">Finance verification</h2>
+          <p className="mt-0.5 text-[10.5px] text-ink-muted">
             Only this action publishes spend as verified. Project edits clear verification automatically.
           </p>
         </div>
         {message && (
-          <p role="status" className={`text-xs font-medium ${message.kind === "ok" ? "text-emerald-700" : "text-rose-700"}`}>
+          <p role="status" className={`border-s-2 px-2 py-1 text-[10.5px] font-medium ${message.kind === "ok" ? "border-brand-600 bg-brand-50 text-brand-800" : "border-rose-600 bg-rose-50 text-rose-900"}`}>
             {message.text}
           </p>
         )}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] text-sm">
-          <thead className="bg-linen text-[11px] uppercase tracking-wide text-ink-muted">
-            <tr>
-              <th className="px-3 py-2 text-start font-semibold">Project</th>
-              <th className="px-3 py-2 text-start font-semibold">Status</th>
-              <th className="px-3 py-2 text-start font-semibold">Amount (minor units)</th>
-              <th className="px-3 py-2 text-end font-semibold">Action</th>
+        <table className="w-full min-w-[680px] border-collapse text-[12px]">
+          <thead>
+            <tr className="bg-[#F8F9F7]">
+              <th scope="col" className="border-b border-[#DDE0DA] px-4 py-1.5 text-start text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Project</th>
+              <th scope="col" className="border-b border-[#DDE0DA] px-4 py-1.5 text-start text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Verification</th>
+              <th scope="col" className="border-b border-[#DDE0DA] px-4 py-1.5 text-start text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Confirmed amount</th>
+              <th scope="col" className="border-b border-[#DDE0DA] px-4 py-1.5 text-end text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Decision</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="divide-y divide-[#E8EAE5]">
             {projects.map((project) => (
               <tr key={project.id}>
-                <td className="px-3 py-3">
+                <td className="px-4 py-2">
                   <p className="font-medium text-ink">{project.title_en}</p>
-                  <p className="text-[11px] text-ink-muted">{project.title_ar}</p>
+                  <p className="text-[10.5px] text-ink-muted" dir="rtl">{project.title_ar}</p>
                 </td>
-                <td className="px-3 py-3">
-                  <span className={`pill ${project.verified_spent ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+                <td className="whitespace-nowrap px-4 py-2">
+                  <span
+                    className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10.5px] font-medium ring-1 ring-inset ${
+                      project.verified_spent
+                        ? "bg-brand-50 text-brand-700 ring-brand-100"
+                        : "bg-ochre-50 text-ochre-700 ring-ochre-100"
+                    }`}
+                  >
                     {project.verified_spent ? "Verified" : "Awaiting verification"}
                   </span>
-                  <p className="mt-1 text-[11px] text-ink-muted">{formatMoney(project.spent, "USD", "en")}</p>
+                  <p className="tabular mt-1 text-[10.5px] text-ink-muted">{formatMoney(project.spent, "USD", "en")}</p>
                 </td>
-                <td className="px-3 py-3">
+                <td className="px-4 py-2">
                   <input
-                    className="field h-9 max-w-[220px] font-mono text-xs"
+                    className="tabular h-7 w-40 border border-[#DDE0DA] bg-white px-2 font-mono text-[11px] text-ink focus:border-brand-500 focus:outline-none"
                     inputMode="numeric"
                     value={amounts[project.id] ?? String(project.spent)}
                     onChange={(event) => setAmounts((current) => ({ ...current, [project.id]: event.target.value }))}
                     aria-label={`Verified spend for ${project.title_en}`}
                   />
                 </td>
-                <td className="px-3 py-3 text-end">
-                  <button
-                    type="button"
-                    className="btn-secondary btn-sm"
+                <td className="px-4 py-2 text-end">
+                  <ConfirmAction
+                    triggerLabel={pending === project.id ? "Verifying…" : "Verify spend"}
+                    title={`Verify ${formatMoney(Number(amounts[project.id] ?? project.spent), "USD", "en")} of spend?`}
+                    body={`${project.title_en} will be published with this spend marked as verified by finance. The figure becomes visible on public pages and the action is recorded in the audit log.`}
+                    confirmLabel="Verify spend"
                     disabled={pending === project.id}
-                    onClick={() => verify(project)}
-                  >
-                    {pending === project.id ? "Verifying…" : "Verify spend"}
-                  </button>
+                    onConfirm={() => verify(project)}
+                  />
                 </td>
               </tr>
             ))}

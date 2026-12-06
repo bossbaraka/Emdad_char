@@ -4,6 +4,7 @@ import { can } from "@/modules/identity/service";
 import { AdminShell, Denied } from "@/components/admin/shell";
 import { CampaignForm } from "../campaign-form";
 import { getCampaignById } from "@/modules/campaigns/service";
+import { formatMoney } from "@/lib/money";
 import { listAllProjects } from "@/modules/projects/service";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export default async function EditCampaignPage({ params: pendingParams }: { para
   if (!campaign) notFound();
 
   return (
-    <AdminShell user={user} current="/admin/campaigns" title={campaign.title_en} subtitle={`${campaign.status} · raised ${campaign.raised}`}>
+    <AdminShell user={user} current="/admin/campaigns" title={campaign.title_en} subtitle={`${campaign.status.toLowerCase()} · raised ${formatMoney(campaign.raised, "USD", "en")} of ${formatMoney(campaign.target, "USD", "en")}`}>
       <CampaignForm
         projects={listAllProjects().map((p) => ({ id: p.id, title_en: p.title_en }))}
         initial={{

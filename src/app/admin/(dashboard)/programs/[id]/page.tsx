@@ -16,7 +16,7 @@ export default async function EditProgramPage({ params: pendingParams }: { param
   if (!program) notFound();
 
   return (
-    <AdminShell user={user} current="/admin/programs" title={program.title_en} subtitle={`${program.status} · ${program.published ? "published" : "unpublished"}`}>
+    <AdminShell user={user} current="/admin/programs" title={program.title_en} subtitle={`${program.status.toLowerCase()} · ${program.published ? "published" : "not public"}`}>
       <ProgramForm
         canPublish={can(user, "projects.publish")}
         sectors={listSectors().map((s) => ({ id: s.id, name_en: s.name_en }))}

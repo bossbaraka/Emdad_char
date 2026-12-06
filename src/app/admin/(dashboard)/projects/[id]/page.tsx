@@ -4,6 +4,7 @@ import { can } from "@/modules/identity/service";
 import { AdminShell, Denied } from "@/components/admin/shell";
 import { ProjectForm } from "../project-form";
 import { getProjectById } from "@/modules/projects/service";
+import { formatMoney } from "@/lib/money";
 import { listSectors } from "@/modules/organization/service";
 import { listProgramsForSelect } from "@/modules/programs/service";
 
@@ -23,7 +24,7 @@ export default async function EditProjectPage({ params: pendingParams }: { param
       user={user}
       current="/admin/projects"
       title={project.title_en}
-      subtitle={`${project.status} · ${project.published ? "published" : "unpublished"} · raised ${project.raised}`}
+      subtitle={`${project.status.replace(/_/g, " ").toLowerCase()} · ${project.published ? "published" : "not public"} · raised ${formatMoney(project.raised, "USD", "en")} of ${formatMoney(project.budget, "USD", "en")}`}
     >
       <ProjectForm
         canPublish={can(user, "projects.publish")}

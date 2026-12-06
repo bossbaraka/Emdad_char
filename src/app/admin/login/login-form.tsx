@@ -30,17 +30,25 @@ export function LoginForm({ errorLabel }: { errorLabel: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-3" noValidate>
       <div>
-        <label htmlFor="email" className="label">Email</label>
-        <input id="email" name="email" type="email" className="field" required autoComplete="username" dir="ltr" defaultValue="admin@emdad.org" />
+        <label htmlFor="email" className="mb-1 block text-[11px] font-medium text-brand-100/80">Email</label>
+        <input id="email" name="email" type="email" className="w-full border border-white/20 bg-brand-900/40 px-3 py-2 text-[13px] text-white placeholder:text-brand-100/40 focus:border-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-300" required autoComplete="username" dir="ltr" />
       </div>
       <div>
-        <label htmlFor="password" className="label">Password</label>
-        <input id="password" name="password" type="password" className="field" required autoComplete="current-password" dir="ltr" />
+        <label htmlFor="password" className="mb-1 block text-[11px] font-medium text-brand-100/80">Password</label>
+        <input id="password" name="password" type="password" className="w-full border border-white/20 bg-brand-900/40 px-3 py-2 text-[13px] text-white placeholder:text-brand-100/40 focus:border-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-300" required autoComplete="current-password" dir="ltr" />
       </div>
-      {error && <p className="text-sm text-rose-700" role="alert">{error}</p>}
-      <button type="submit" className="btn-primary w-full" disabled={loading}>
+      {error && (
+        <p className="border-s-2 border-rose-600 bg-rose-50 px-3 py-2 text-[12px] text-rose-900" role="alert">
+          {error}
+        </p>
+      )}
+      <button
+        type="submit"
+        className="w-full bg-white px-4 py-2 text-[12.5px] font-semibold text-brand-900 transition-colors hover:bg-sky-100 disabled:opacity-60"
+        disabled={loading}
+      >
         {loading ? "Signing in…" : "Sign in"}
       </button>
     </form>

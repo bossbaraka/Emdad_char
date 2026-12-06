@@ -95,10 +95,6 @@ export default async function CampaignDetailPage({ params: pendingParams }: { pa
                     <dt className="text-ink-muted">{dict.campaigns.deadline}</dt>
                     <dd className="font-medium">{formatDate(campaign.deadline, locale)}</dd>
                   </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-ink-muted">{ar ? "الوحدة" : "Unit"}</dt>
-                    <dd className="font-medium">{ar ? "١٢٠ دولارًا / حقيبة مأوى" : "$120 / shelter kit"}</dd>
-                  </div>
                 </dl>
 
                 {active ? (
@@ -111,7 +107,7 @@ export default async function CampaignDetailPage({ params: pendingParams }: { pa
                     {dict.campaigns.closed}
                   </p>
                 )}
-                <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">{dict.donate.subtitle}</p>
+                <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">{dict.campaigns.unitNote}</p>
               </div>
             </aside>
           </div>
