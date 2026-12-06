@@ -41,8 +41,72 @@ finance manager cannot open Projects, and the content editor cannot create progr
 | `npm run db:migrate` | Apply `db/schema.sql` |
 | `npm run db:seed` | Load demo content (idempotent; wipes business tables) |
 | `npm run db:reset` | Delete the database, then migrate and seed |
-| `npm test` | Vitest unit + integration suite (36 tests) |
+| `npm test` | Vitest unit + integration suite (67 tests, node + jsdom) |
 | `npm run test:webhook` | End-to-end payment/webhook check against a running server |
+
+---
+
+## Visual identity
+
+The interface follows the foundation's visual identity sheet.
+
+**Palette.** Royal Oasis Blue (`brand-600`, `#1B3A63`) is the primary action and artwork colour, Premium Navy
+(`brand-800`, `#0B1E36`) the dark surface for the hero, footer and dark sections, and Light Sky Blue (`sky-100`,
+`#D9E6F4`) the supporting tint. Neutrals are cool rather than sand so the blues read as intentional. Every
+text/background pairing in use clears WCAG AA (lowest measured ratio 5.1:1).
+
+The sheet prints the swatches as `#C27D47`, `#0B25KS` and `#DECAF7`. Those codes are not the colours they
+render — the first two are not valid blues, the last is a magenta-family value, and `#0B25KS` is not valid
+hexadecimal. The palette therefore uses the measured swatch colours; if the identity sheet is ever revised,
+update `tailwind.config.ts` and this note together.
+
+**Typography.** IBM Plex Sans Arabic for both languages (the website is Arabic-first in RTL and English in LTR),
+with IBM Plex Sans Variable for Latin glyph coverage and Montserrat for the Latin signature, wordmark
+transliteration and small caps. All faces are self-hosted through `@fontsource`; no external font requests.
+
+**Logo.** The mark — two open hands cradling two doves — lives in `src/lib/logo.ts` as a single traced vector
+path and renders through `src/components/logo.tsx` (`LogoMark`, `LogoLockup`). It scales from the 36px header to
+print without a raster dependency, renders in `currentColor`, and keeps its 620:570 ratio. Approved treatments
+are navy artwork on light surfaces and white artwork on navy.
+
+Files for offline and print use are in `public/brand/`: `emdad-mark.svg`, `emdad-mark-white.svg`,
+`emdad-logo-lockup.svg` (stacked wordmark, Arabic above the Latin transliteration) and the white lockup. The
+browser icon is `src/app/icon.svg`. Do not stretch the mark, recolour it outside the palette, or place it on a
+mid-tone background where the silhouette loses contrast.
+
+---
+
+## Motion and interaction
+
+Movement is layered on top of the accessibility work, never underneath it.
+
+**Scroll reveal** (`src/components/motion.tsx` → `Reveal`). Sections fade and rise 22px as they enter the
+viewport, staggered by 70–90ms. The hidden state is armed only after hydration and only when the element is
+actually below the fold, so the first paint is never invisible and a JS failure cannot strand copy. A 2s failsafe
+reveals everything even if the observer never fires.
+
+**Scroll progress** (`ScrollProgress`). A 3px bar under the top edge of the viewport shows reading position. It is
+rAF-throttled and hidden from assistive tech.
+
+**Scroll controls** (`ScrollButtons`). A floating pair — back to top and jump to end of page — appears after 420px
+of scrolling and fades out again at the top. Both scroll smoothly and carry localized `aria-label`s.
+
+**Hero carousel** (`src/components/carousel.tsx` → `HeroCarousel`). Leads with the live campaign, then the newest
+programme, then the latest article. Autoplay is off under `prefers-reduced-motion`, pauses on hover, on focus, and
+when the tab is hidden, and stops permanently once the visitor uses a control. Slides are a labelled
+`aria-roledescription="carousel"` region with previous/next buttons, tabs, arrow-key support (direction-aware for
+RTL) and inactive slides removed from the tab order.
+
+**Card rails** (`CardRail`). Programme, campaign and news lists scroll horizontally with snap on small screens and
+become grids from the `sm`/`lg` breakpoints. Native scrolling is preserved; the paddle buttons only nudge
+`scrollBy`, and their enabled state follows the real scroll offset in both LTR and RTL.
+
+**Hover.** Cards use `.hover-lift` (4px rise, deepened shadow, border tint) with a 500ms image scale, and the hover
+state is mirrored on `:focus-within` so keyboard users see it too.
+
+All of the above is covered by `tests/carousel.test.tsx` and `tests/motion.test.tsx` (16 jsdom tests) — in
+particular that content is never left hidden, that autoplay respects reduced motion, and that wrap-around,
+tab jumps and RTL arrow keys land on the right slide.
 
 ---
 
@@ -159,17 +223,44 @@ To enable live processing, set in `.env`:
 ```
 STRIPE_SECRET_KEY="sk_test_…"
 STRIPE_WEBHOOK_SECRET="whsec_…"
+APP_URL="https://your-public-host.example"
 ```
 
-then point a webhook endpoint at `/api/webhooks/stripe` for `payment_intent.succeeded`,
-`payment_intent.payment_failed` and `charge.refunded`. PaymentIntents are created server-side from our own
-stored amount with an idempotency key derived from the donation ID.
+`APP_URL` is the authoritative origin used in Checkout success and cancel URLs. The donation API creates a
+hosted Stripe Checkout session from the server-validated amount; card data never touches this application.
+A stable idempotency key prevents repeated submissions from creating duplicate donations or Checkout sessions.
+
+Point a Stripe webhook endpoint at `/api/webhooks/stripe` and enable:
+
+- `checkout.session.completed`
+- `checkout.session.async_payment_failed`
+- `checkout.session.expired`
+- `payment_intent.succeeded`
+- `payment_intent.payment_failed`
+- `charge.refunded`
+
+Payment success is accepted only when the provider amount and currency match the stored donation. Payment
+states move forward rather than regressing on delayed events. Refunds are cumulative, may be partial, are
+recorded against provider event IDs, and reduce project/campaign/public raised totals by the net retained amount.
 
 **Production prerequisite:** Stripe account eligibility for the organization's jurisdiction and entity type must
 be confirmed before go-live. This has not been verified here and cannot be verified from code.
 
-The client-side card form is intentionally not shipped: without a publishable key the correct integration is
-Stripe Checkout or Stripe Elements with the intent's client secret, which the API already returns.
+Receipt delivery uses the notification adapter and is tracked separately from payment state. A confirmed donation
+records `receipt_sent_at` only after the adapter reports delivery; failures set `receipt_attempted_at` while leaving
+`receipt_sent = 0`, and the admin donation table shows the result as Sent, Queued, Failed — retry, or No address.
+A later `checkout.session.completed` event retries an undelivered receipt without touching the money record.
+Configure a production email adapter before relying on receipts; the default adapter only logs.
+
+---
+
+## Imagery and attribution
+
+Only cleared, freely licensed photographs are published from `public/media/gaza/`. The current set uses
+Jaber Jehad Badwan's CC BY-SA 4.0 photographs; sources, changes, and license links are recorded in
+`src/lib/image-credits.ts` and shown publicly at `/{locale}/image-credits`, linked from the footer. Images are
+illustrative and must not be presented as evidence that a particular programme activity occurred. Legacy
+editorial/agency images without reuse permission were removed rather than published.
 
 ---
 
