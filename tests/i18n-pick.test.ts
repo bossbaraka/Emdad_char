@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { pick } from "@/lib/locales";
+import { dictionaries } from "@/lib/i18n";
+
+describe("dictionary parity", () => {
+  it("defines every English key in Arabic", () => {
+    const missing: string[] = [];
+    const walk = (en: Record<string, unknown>, ar: Record<string, unknown>, prefix: string) => {
+      for (const [key, value] of Object.entries(en)) {
+        const path = prefix ? `${prefix}.${key}` : key;
+        const counterpart = ar?.[key];
+        if (value && typeof value === "object") {
+          walk(value as Record<string, unknown>, (counterpart ?? {}) as Record<string, unknown>, path);
+        } else if (typeof counterpart !== "string") {
+          missing.push(path);
+        }
+      }
+    };
+    walk(dictionaries.en, dictionaries.ar, "");
+    expect(missing).toEqual([]);
+  });
+});
 
 describe("localized field picking", () => {
   const row = {
