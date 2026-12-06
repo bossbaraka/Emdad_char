@@ -112,6 +112,16 @@ export function DonationForm({
         return;
       }
 
+      // No payment provider in this environment. The donation is recorded as
+      // pending, so the honest next screen is the status page with its real
+      // reference — not a dead end on the form.
+      if (data.donationId) {
+        window.location.href = `/${locale}/donate/thank-you?id=${encodeURIComponent(data.donationId)}${
+          data.reference ? `&ref=${encodeURIComponent(data.reference)}` : ""
+        }`;
+        return;
+      }
+
       setError(data.message ?? dict.donate.devModeBody);
       setSubmitting(false);
       idempotencyKey.current = null;
