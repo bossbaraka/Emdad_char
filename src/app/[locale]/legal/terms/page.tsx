@@ -3,7 +3,8 @@ import { isLocale } from "@/lib/locales";
 import { getDictionary } from "@/lib/i18n";
 import { Section } from "@/components/ui";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.footer.terms };
 }
@@ -25,7 +26,8 @@ const content = {
   ],
 };
 
-export default function TermsPage({ params }: { params: { locale: string } }) {
+export default async function TermsPage({ params: pendingParams }: { params: Promise<{ locale: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const sections = content[locale];

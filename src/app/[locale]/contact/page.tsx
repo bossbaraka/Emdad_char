@@ -5,12 +5,14 @@ import { Section } from "@/components/ui";
 import { ContactForm } from "@/components/forms";
 import { getOrganization } from "@/modules/organization/service";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.contact.title, description: dict.contact.subtitle };
 }
 
-export default function ContactPage({ params }: { params: { locale: string } }) {
+export default async function ContactPage({ params: pendingParams }: { params: Promise<{ locale: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const org = getOrganization();

@@ -14,8 +14,8 @@ import { formatMoney, formatNumber, percent } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminOverviewPage() {
-  const user = requireUser();
+export default async function AdminOverviewPage() {
+  const user = await requireUser();
 
   const projects = listAllProjects();
   const programs = listAllPrograms();

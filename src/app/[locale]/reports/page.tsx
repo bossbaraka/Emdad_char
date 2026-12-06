@@ -7,12 +7,14 @@ import { listPublicReports } from "@/modules/reports/service";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.reports.title, description: dict.reports.subtitle };
 }
 
-export default function ReportsPage({ params }: { params: { locale: string } }) {
+export default async function ReportsPage({ params: pendingParams }: { params: Promise<{ locale: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const reports = listPublicReports();

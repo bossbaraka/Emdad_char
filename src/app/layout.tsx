@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Emdad Charitable Foundation", template: "%s · Emdad" },
+  title: { default: "Emdad Al-Khair Foundation", template: "%s · Emdad Al-Khair" },
   description:
-    "Emdad Charitable Foundation delivers principled humanitarian assistance across Gaza — food, shelter, health and education.",
+    "Emdad Al-Khair Foundation delivers principled humanitarian assistance across Gaza — food, shelter, health and education.",
   metadataBase: new URL("https://emdad.example"),
-  openGraph: { type: "website", siteName: "Emdad Charitable Foundation" },
+  openGraph: { type: "website", siteName: "Emdad Al-Khair Foundation" },
   robots: { index: true, follow: true },
 };
 

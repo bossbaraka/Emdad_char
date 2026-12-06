@@ -7,8 +7,8 @@ import { listAllReports } from "@/modules/reports/service";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminReportsPage() {
-  const user = requireUser();
+export default async function AdminReportsPage() {
+  const user = await requireUser();
   if (!can(user, "reports.manage")) return <Denied />;
   const reports = listAllReports();
 
@@ -21,7 +21,7 @@ export default function AdminReportsPage() {
           headers={["Title", "Type", "Project", "Visibility", "Created"]}
         >
           {reports.map((report) => (
-            <tr key={report.id} className="hover:bg-[#faf9f6]">
+            <tr key={report.id} className="hover:bg-linen">
               <td className="px-4 py-3">
                 <p className="font-medium text-ink">{report.title_en}</p>
                 <p className="text-[11px] text-ink-muted">{report.title_ar}</p>

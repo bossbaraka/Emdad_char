@@ -7,8 +7,8 @@ import { listAllArticles } from "@/modules/content/service";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminContentPage() {
-  const user = requireUser();
+export default async function AdminContentPage() {
+  const user = await requireUser();
   if (!can(user, "content.update") && !can(user, "content.create")) return <Denied />;
 
   const articles = listAllArticles();
@@ -39,7 +39,7 @@ export default function AdminContentPage() {
           headers={["Title", "Category", "Status", "Language pair", "Updated", ""]}
         >
           {articles.map((article) => (
-            <tr key={article.id} className="hover:bg-[#faf9f6]">
+            <tr key={article.id} className="hover:bg-linen">
               <td className="px-4 py-3">
                 <p className="font-medium text-ink">{article.title_en}</p>
                 <p className="text-[11px] text-ink-muted">{article.title_ar}</p>

@@ -4,15 +4,26 @@ import { getDictionary } from "@/lib/i18n";
 import { Section, EmptyState } from "@/components/ui";
 import { CampaignCard } from "@/components/cards";
 import { listPublicCampaigns } from "@/modules/campaigns/service";
+import { Reveal } from "@/components/motion";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({
+  params: pendingParams,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.campaigns.title, description: dict.campaigns.subtitle };
 }
 
-export default function CampaignsPage({ params }: { params: { locale: string } }) {
+export default async function CampaignsPage({
+  params: pendingParams,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const campaigns = listPublicCampaigns();
@@ -33,8 +44,10 @@ export default function CampaignsPage({ params }: { params: { locale: string } }
           <EmptyState>{dict.campaigns.none}</EmptyState>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {active.map((campaign) => (
-              <CampaignCard key={campaign.id} campaign={campaign} locale={locale} dict={dict} />
+            {active.map((campaign, i) => (
+              <Reveal key={campaign.id} delay={Math.min(i, 6) * 70}>
+                <CampaignCard campaign={campaign} locale={locale} dict={dict} />
+              </Reveal>
             ))}
           </div>
         )}
@@ -43,8 +56,14 @@ export default function CampaignsPage({ params }: { params: { locale: string } }
           <div className="mt-16">
             <h2 className="h3 mb-6 text-ink">{dict.campaigns.closed}</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {completed.map((campaign) => (
-                <CampaignCard key={campaign.id} campaign={campaign} locale={locale} dict={dict} />
+              {completed.map((campaign, i) => (
+                <Reveal key={campaign.id} delay={Math.min(i, 6) * 70}>
+                  <CampaignCard
+                    campaign={campaign}
+                    locale={locale}
+                    dict={dict}
+                  />
+                </Reveal>
               ))}
             </div>
           </div>

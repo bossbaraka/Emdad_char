@@ -6,12 +6,14 @@ import { Section, SectionHeader } from "@/components/ui";
 import { VolunteerForm } from "@/components/forms";
 import { ArrowRight, Heart, Globe } from "@/components/icons";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.getInvolved.title, description: dict.getInvolved.subtitle };
 }
 
-export default function GetInvolvedPage({ params }: { params: { locale: string } }) {
+export default async function GetInvolvedPage({ params: pendingParams }: { params: Promise<{ locale: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
 

@@ -7,8 +7,8 @@ import { listInquiries } from "@/modules/inquiries/service";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminInquiriesPage() {
-  const user = requireUser();
+export default async function AdminInquiriesPage() {
+  const user = await requireUser();
   if (!can(user, "inquiries.manage")) return <Denied />;
   const inquiries = listInquiries();
 
@@ -21,7 +21,7 @@ export default function AdminInquiriesPage() {
           headers={["Type", "From", "Subject", "Message", "Status", "Received"]}
         >
           {inquiries.map((inquiry) => (
-            <tr key={inquiry.id} className="align-top hover:bg-[#faf9f6]">
+            <tr key={inquiry.id} className="align-top hover:bg-linen">
               <td className="px-4 py-3"><Pill tone="brand">{inquiry.type}</Pill></td>
               <td className="px-4 py-3">
                 <p className="font-medium text-ink">{inquiry.name}</p>

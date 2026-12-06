@@ -10,7 +10,8 @@ import { getArticleBySlug, listPublishedArticles } from "@/modules/content/servi
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string; slug: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const article = getArticleBySlug(params.slug);
   if (!article) return {};
@@ -21,7 +22,8 @@ export function generateMetadata({ params }: { params: { locale: string; slug: s
   };
 }
 
-export default function ArticlePage({ params }: { params: { locale: string; slug: string } }) {
+export default async function ArticlePage({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const article = getArticleBySlug(params.slug);

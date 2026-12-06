@@ -3,8 +3,12 @@ import type { Locale } from "./locales";
 export const dictionaries = {
   en: {
     org: {
-      name: "Emdad Charitable Foundation",
+      name: "Emdad Al-Khair Foundation",
+      shortName: "إمداد الخير",
+      nameLatin: "Emdad Al-Khair Foundation",
       tagline: "Food, water, shelter, health and education in Gaza",
+      brandTagline: "Hope. Solidarity. Impact.",
+      brandTaglineAlt: "إمداد متواصل لغد أفضل",
       mission:
         "We deliver food, water, shelter, healthcare and education to families across the Gaza Strip. Distribution runs through neighbourhood committees, so the families we serve decide who is on the list.",
       vision:
@@ -51,6 +55,12 @@ export const dictionaries = {
       years: "Years of service",
       verifyNote: "Figures shown are verified organizational records.",
       unverified: "Awaiting verification",
+      scrollToTop: "Back to top",
+      scrollToBottom: "Go to end of page",
+      scrollHint: "Explore the programmes",
+      carouselPrev: "Previous",
+      carouselNext: "Next",
+      carouselLabel: "Featured",
     },
     home: {
       eyebrow: "Gaza, Palestine",
@@ -161,10 +171,13 @@ export const dictionaries = {
       errorAmount: "Please enter an amount of at least 5.",
       errorEmail: "Please enter a valid email address.",
       errorProject: "Please select a project.",
+      statusTitle: "Donation status",
       successTitle: "Thank you for your donation",
       successBody: "Your payment is being verified. A receipt will arrive by email once confirmed.",
       pendingTitle: "Payment pending",
       pendingBody: "We are awaiting confirmation from the payment provider. This page will update automatically.",
+      failedTitle: "Payment was not completed",
+      failedBody: "The payment provider did not confirm this donation. You can safely try again.",
       devModeTitle: "Test mode",
       devModeBody:
         "Stripe is not configured in this environment. Your donation has been recorded as pending and will be finalized by a verified webhook event.",
@@ -326,8 +339,12 @@ export const dictionaries = {
   },
   ar: {
     org: {
-      name: "مؤسسة إمداد الخيرية",
+      name: "مؤسسة إمداد الخير",
+      shortName: "إمداد الخير",
+      nameLatin: "Emdad Al-Khair Foundation",
       tagline: "غذاء ومياه ومأوى وصحة وتعليم في غزة",
+      brandTagline: "أمل. تضامن. أثر.",
+      brandTaglineAlt: "إمداد متواصل لغد أفضل",
       mission:
         "نقدّم الغذاء والمياه والمأوى والرعاية الصحية والتعليم للأسر في قطاع غزة. يجري التوزيع عبر لجان الأحياء، فالأسر التي نخدمها هي من يحدد القائمة.",
       vision:
@@ -374,6 +391,12 @@ export const dictionaries = {
       years: "سنوات من الخدمة",
       verifyNote: "الأرقام المعروضة مسجّلة وموثّقة مؤسسيًا.",
       unverified: "بانتظار التحقق",
+      scrollToTop: "العودة إلى الأعلى",
+      scrollToBottom: "الانتقال إلى نهاية الصفحة",
+      scrollHint: "استكشف البرامج",
+      carouselPrev: "السابق",
+      carouselNext: "التالي",
+      carouselLabel: "الأبرز",
     },
     home: {
       eyebrow: "غزة، فلسطين",
@@ -483,10 +506,13 @@ export const dictionaries = {
       errorAmount: "يرجى إدخال مبلغ لا يقل عن 5.",
       errorEmail: "يرجى إدخال بريد إلكتروني صحيح.",
       errorProject: "يرجى اختيار مشروع.",
+      statusTitle: "حالة التبرع",
       successTitle: "شكرًا لتبرعك",
       successBody: "يجري التحقق من الدفع، وسيصل الإيصال بالبريد عند التأكيد.",
       pendingTitle: "الدفع قيد الانتظار",
       pendingBody: "بانتظار تأكيد مزوّد الدفع. ستُحدَّث هذه الصفحة تلقائيًا.",
+      failedTitle: "لم يكتمل الدفع",
+      failedBody: "لم يؤكد مزوّد الدفع هذا التبرع. يمكنك المحاولة مرة أخرى بأمان.",
       devModeTitle: "وضع الاختبار",
       devModeBody:
         "لم تُفعَّل Stripe في هذه البيئة. سُجّل تبرعك كقيد الانتظار وسيُستكمل عبر حدث ويب هوك موثّق.",

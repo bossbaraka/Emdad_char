@@ -16,14 +16,16 @@ import { getCampaignsForProject } from "@/modules/campaigns/service";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string; slug: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const project = getProjectBySlug(params.slug);
   if (!project) return {};
   return { title: pick(project, "title", locale), description: pick(project, "desc", locale).slice(0, 160) };
 }
 
-export default function ProjectDetailPage({ params }: { params: { locale: string; slug: string } }) {
+export default async function ProjectDetailPage({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const project = getProjectBySlug(params.slug);
@@ -90,7 +92,7 @@ export default function ProjectDetailPage({ params }: { params: { locale: string
             <div className="card overflow-hidden">
               <table className="w-full text-sm">
                 <caption className="sr-only">{dict.impact.projectsTable}</caption>
-                <thead className="bg-[#f7f4ee] text-xs uppercase tracking-wide text-ink-muted">
+                <thead className="bg-linen text-xs uppercase tracking-wide text-ink-muted">
                   <tr>
                     <th scope="col" className="px-4 py-3 text-start font-semibold">{dict.projects.budget}</th>
                     <th scope="col" className="px-4 py-3 text-start font-semibold">{dict.projects.raised}</th>

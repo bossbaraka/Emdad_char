@@ -6,8 +6,9 @@ import { listMedia, ALLOWED_MIME, MAX_UPLOAD_BYTES } from "@/modules/media/servi
 
 export const dynamic = "force-dynamic";
 
-export default function AdminMediaPage({ searchParams }: { searchParams: { q?: string } }) {
-  const user = requireUser();
+export default async function AdminMediaPage({ searchParams: pendingSearchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await pendingSearchParams;
+  const user = await requireUser();
   if (!can(user, "media.manage")) return <Denied />;
   const assets = listMedia(searchParams.q);
 
@@ -33,7 +34,7 @@ export default function AdminMediaPage({ searchParams }: { searchParams: { q?: s
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {assets.map((asset) => (
           <li key={asset.id} className="overflow-hidden rounded-xl2 border border-line bg-white shadow-card">
-            <div className="aspect-[4/3] overflow-hidden bg-[#f6f4ef]">
+            <div className="aspect-[4/3] overflow-hidden bg-linen">
               {asset.mime.startsWith("image/") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={asset.url} alt={asset.alt_text ?? asset.filename} className="h-full w-full object-cover" loading="lazy" />

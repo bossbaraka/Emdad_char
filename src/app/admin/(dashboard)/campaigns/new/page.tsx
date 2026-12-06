@@ -6,8 +6,8 @@ import { listAllProjects } from "@/modules/projects/service";
 
 export const dynamic = "force-dynamic";
 
-export default function NewCampaignPage() {
-  const user = requireUser();
+export default async function NewCampaignPage() {
+  const user = await requireUser();
   if (!can(user, "campaigns.manage")) return <Denied />;
 
   return (

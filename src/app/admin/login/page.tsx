@@ -1,20 +1,26 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/modules/identity/guard";
 import { LoginForm } from "./login-form";
+import { LogoLockup } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminLoginPage() {
-  if (currentUser()) redirect("/admin");
+export default async function AdminLoginPage() {
+  if (await currentUser()) redirect("/admin");
 
   return (
     <div className="grid min-h-screen place-items-center bg-brand-900 px-5 py-12">
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-lg font-bold text-white">إ</span>
-          <div>
-            <p className="text-sm font-bold text-white">Emdad · إمداد</p>
-            <p className="text-xs text-brand-100/70">Administration · لوحة الإدارة</p>
+        <div className="mb-8 flex items-center gap-4">
+          <LogoLockup
+            tone="white"
+            size="md"
+            wordmark={{ arabic: "إمداد الخير", latin: "Emdad Al-Khair" }}
+            className="items-start text-start"
+          />
+          <div className="border-s border-white/15 ps-4">
+            <p className="text-sm font-semibold text-white">Administration</p>
+            <p className="text-xs text-brand-100/70">لوحة الإدارة</p>
           </div>
         </div>
         <div className="rounded-xl2 bg-white p-6 shadow-2xl">
@@ -31,7 +37,7 @@ export default function AdminLoginPage() {
           </div>
         </div>
         <p className="mt-6 text-center text-[11px] text-brand-100/50">
-          Emdad Charitable Foundation · Gaza, Palestine
+          Emdad Al-Khair Foundation · Gaza, Palestine
         </p>
       </div>
     </div>

@@ -8,8 +8,9 @@ import { listSectors } from "@/modules/organization/service";
 
 export const dynamic = "force-dynamic";
 
-export default function EditProgramPage({ params }: { params: { id: string } }) {
-  const user = requireUser();
+export default async function EditProgramPage({ params: pendingParams }: { params: Promise<{ id: string }> }) {
+  const params = await pendingParams;
+  const user = await requireUser();
   if (!can(user, "programs.manage")) return <Denied />;
   const program = getProgramById(params.id);
   if (!program) notFound();

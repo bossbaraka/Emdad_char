@@ -6,8 +6,8 @@ import { listPartners } from "@/modules/organization/service";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminPartnersPage() {
-  const user = requireUser();
+export default async function AdminPartnersPage() {
+  const user = await requireUser();
   if (!can(user, "partners.manage")) return <Denied />;
   const partners = listPartners();
 
@@ -20,7 +20,7 @@ export default function AdminPartnersPage() {
           headers={["Name", "Category", "Description", "Website"]}
         >
           {partners.map((partner) => (
-            <tr key={partner.id} className="hover:bg-[#faf9f6]">
+            <tr key={partner.id} className="hover:bg-linen">
               <td className="px-4 py-3">
                 <p className="font-medium text-ink">{partner.name_en}</p>
                 <p className="text-[11px] text-ink-muted" dir="rtl">{partner.name_ar}</p>

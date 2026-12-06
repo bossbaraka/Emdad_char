@@ -7,8 +7,8 @@ import { listVolunteers } from "@/modules/volunteers/service";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminVolunteersPage() {
-  const user = requireUser();
+export default async function AdminVolunteersPage() {
+  const user = await requireUser();
   if (!can(user, "volunteers.manage")) return <Denied />;
   const volunteers = listVolunteers();
 
@@ -21,7 +21,7 @@ export default function AdminVolunteersPage() {
           headers={["Name", "Email", "Phone", "Interests", "Skills", "Status", "Applied"]}
         >
           {volunteers.map((v) => (
-            <tr key={v.id} className="hover:bg-[#faf9f6]">
+            <tr key={v.id} className="hover:bg-linen">
               <td className="px-4 py-3 font-medium text-ink">{v.name}</td>
               <td className="px-4 py-3 text-ink-muted" dir="ltr">{v.email}</td>
               <td className="px-4 py-3 text-ink-muted" dir="ltr">{v.phone}</td>

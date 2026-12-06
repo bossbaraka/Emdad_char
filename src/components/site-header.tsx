@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/locales";
 import { ArrowRight, Menu } from "./icons";
+import { LogoMark } from "./logo";
 
 export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const pathname = usePathname();
@@ -50,12 +51,12 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
       </a>
       <div className="container-page flex h-[68px] items-center justify-between gap-4">
         <Link href={`/${locale}`} className="flex shrink-0 items-center gap-3" aria-label={dict.org.name}>
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-700 text-base font-bold text-white">
-            إ
-          </span>
+          <LogoMark size="md" title={dict.org.name} />
           <span className="hidden leading-tight sm:block">
-            <span className="block text-[13px] font-bold text-ink">{dict.org.name}</span>
-            <span className="block text-[11px] text-ink-muted">{dict.org.tagline}</span>
+            <span className="block font-display text-[13px] font-bold text-brand-700">{dict.org.shortName}</span>
+            <span className="block font-latin text-[9px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+              {dict.org.nameLatin}
+            </span>
           </span>
         </Link>
 

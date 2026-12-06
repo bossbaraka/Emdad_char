@@ -5,12 +5,14 @@ import { getDictionary } from "@/lib/i18n";
 import { getOrganization } from "@/modules/organization/service";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ScrollButtons, ScrollProgress } from "@/components/motion";
 
 export function generateStaticParams() {
   return [{ locale: "ar" }, { locale: "en" }];
 }
 
-export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   if (!isLocale(params.locale)) return {};
   const dict = getDictionary(params.locale);
   return {
@@ -24,13 +26,14 @@ export async function generateMetadata({ params }: { params: { locale: string } 
   };
 }
 
-export default function LocaleLayout({
+export default async function LocaleLayout({
   children,
-  params,
+  params: pendingParams,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const params = await pendingParams;
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
   const dict = getDictionary(locale);
@@ -38,10 +41,12 @@ export default function LocaleLayout({
 
   return (
     <div lang={locale} dir={direction(locale)} className="flex min-h-screen flex-col">
+      <ScrollProgress />
       <SiteHeader locale={locale} dict={dict} />
       <main id="main" className="flex-1">
         {children}
       </main>
+      <ScrollButtons labels={{ up: dict.common.scrollToTop, down: dict.common.scrollToBottom }} />
       <SiteFooter
         locale={locale}
         dict={dict}

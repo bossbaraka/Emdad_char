@@ -5,8 +5,8 @@ import { Pill } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminUsersPage() {
-  const user = requireUser();
+export default async function AdminUsersPage() {
+  const user = await requireUser();
   if (!can(user, "users.manage")) return <Denied />;
 
   const roles = listRolesWithUsers();
@@ -26,7 +26,7 @@ export default function AdminUsersPage() {
           >
             {roles.flatMap((role) =>
               role.users.map((u) => (
-                <tr key={u.id} className="hover:bg-[#faf9f6]">
+                <tr key={u.id} className="hover:bg-linen">
                   <td className="px-4 py-3 font-medium text-ink">{u.name}</td>
                   <td className="px-4 py-3 text-[11px] text-ink-muted" dir="ltr">{u.email}</td>
                   <td className="px-4 py-3"><Pill tone="brand">{role.label_en}</Pill></td>
@@ -55,12 +55,12 @@ export default function AdminUsersPage() {
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {role.permissions.slice(0, 8).map((key) => (
-                    <span key={key} className="rounded bg-[#f6f4ef] px-1.5 py-0.5 font-mono text-[10px] text-ink-muted">
+                    <span key={key} className="rounded bg-linen px-1.5 py-0.5 font-mono text-[10px] text-ink-muted">
                       {key}
                     </span>
                   ))}
                   {role.permissions.length > 8 && (
-                    <span className="rounded bg-[#f6f4ef] px-1.5 py-0.5 text-[10px] text-ink-muted">
+                    <span className="rounded bg-linen px-1.5 py-0.5 text-[10px] text-ink-muted">
                       +{role.permissions.length - 8}
                     </span>
                   )}

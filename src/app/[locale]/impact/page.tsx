@@ -9,12 +9,14 @@ import { impactSummary, transparencyTable } from "@/modules/reports/service";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.impact.title, description: dict.impact.subtitle };
 }
 
-export default function ImpactPage({ params }: { params: { locale: string } }) {
+export default async function ImpactPage({ params: pendingParams }: { params: Promise<{ locale: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const summary = impactSummary();
@@ -73,7 +75,7 @@ export default function ImpactPage({ params }: { params: { locale: string } }) {
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <caption className="sr-only">{dict.impact.projectsTable}</caption>
-            <thead className="bg-[#f7f4ee] text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-linen text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 text-start font-semibold">{dict.admin.colTitle}</th>
                 <th scope="col" className="px-4 py-3 text-start font-semibold">{dict.programs.sector}</th>

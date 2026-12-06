@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
+import { LogoMark } from "./logo";
 import type { Locale } from "@/lib/locales";
 
 export function SiteFooter({
@@ -42,13 +43,18 @@ export function SiteFooter({
   ];
 
   return (
-    <footer className="border-t border-line bg-brand-900 text-brand-100">
+    <footer className="bg-brand-800 text-brand-100">
       <div className="container-page py-14">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-base font-bold text-white">إ</span>
-              <span className="text-sm font-bold text-white">{dict.org.name}</span>
+              <LogoMark size="sm" tone="white" />
+              <span className="leading-tight">
+                <span className="block font-display text-sm font-bold text-white">{dict.org.shortName}</span>
+                <span className="block font-latin text-[9px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                  {dict.org.nameLatin}
+                </span>
+              </span>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-brand-100/75">{dict.org.mission}</p>
             <address className="mt-5 space-y-1 text-sm not-italic text-brand-100/75">
@@ -78,6 +84,19 @@ export function SiteFooter({
           ))}
         </div>
 
+        {/* Identity-sheet signature: the wordmark, both slogans, and the trust line. */}
+        <div className="mt-12 flex flex-col items-center gap-3 border-t border-white/10 pt-8 text-center">
+          <p className="font-display text-base font-bold text-white" lang="ar" dir="rtl">
+            {dict.org.shortName}
+          </p>
+          <p className="font-latin text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">
+            {dict.org.brandTagline}
+          </p>
+          <p className="font-display text-xs text-brand-100/70" lang="ar" dir="rtl">
+            {dict.org.brandTaglineAlt}
+          </p>
+        </div>
+
         <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-brand-100/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {dict.org.name}. {dict.footer.rights}
@@ -89,6 +108,9 @@ export function SiteFooter({
             </Link>
             <Link href={`/${locale}/legal/terms`} className="hover:text-white hover:underline">
               {dict.footer.terms}
+            </Link>
+            <Link href={`/${locale}/image-credits`} className="hover:text-white hover:underline">
+              {locale === "ar" ? "مصادر الصور" : "Image credits"}
             </Link>
             <Link href="/admin" className="hover:text-white hover:underline">
               {dict.nav.dashboard}

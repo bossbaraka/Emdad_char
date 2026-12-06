@@ -6,25 +6,36 @@ import { Section, EmptyState, Pill } from "@/components/ui";
 import { ProjectCard } from "@/components/cards";
 import { listPublishedProjects } from "@/modules/projects/service";
 import { listSectors } from "@/modules/organization/service";
+import { Reveal } from "@/components/motion";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({
+  params: pendingParams,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.projects.title, description: dict.projects.subtitle };
 }
 
-export default function ProjectsPage({
-  params,
-  searchParams,
+export default async function ProjectsPage({
+  params: pendingParams,
+  searchParams: pendingSearchParams,
 }: {
-  params: { locale: string };
-  searchParams: { sector?: string; status?: string };
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ sector?: string; status?: string }>;
 }) {
+  const params = await pendingParams;
+  const searchParams = await pendingSearchParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const sectors = listSectors();
-  const sector = searchParams.sector && searchParams.sector !== "all" ? searchParams.sector : undefined;
+  const sector =
+    searchParams.sector && searchParams.sector !== "all"
+      ? searchParams.sector
+      : undefined;
   let projects = listPublishedProjects(sector);
   if (searchParams.status && searchParams.status !== "all") {
     projects = projects.filter((p) => p.status === searchParams.status);
@@ -44,7 +55,9 @@ export default function ProjectsPage({
 
       <Section>
         <div className="mb-8 flex flex-wrap items-center gap-2">
-          <span className="me-1 text-xs font-semibold text-ink-muted">{dict.programs.sector}:</span>
+          <span className="me-1 text-xs font-semibold text-ink-muted">
+            {dict.programs.sector}:
+          </span>
           <Link
             href={`/${locale}/projects`}
             className={`pill ${!sector ? "bg-brand-600 text-white" : "bg-line/70 text-ink-soft hover:bg-line"}`}
@@ -62,13 +75,17 @@ export default function ProjectsPage({
           ))}
         </div>
         <div className="mb-8 flex flex-wrap items-center gap-2">
-          <span className="me-1 text-xs font-semibold text-ink-muted">{dict.common.status}:</span>
+          <span className="me-1 text-xs font-semibold text-ink-muted">
+            {dict.common.status}:
+          </span>
           {statuses.map((status) => (
             <Link
               key={status}
               href={`/${locale}/projects?${sector ? `sector=${sector}&` : ""}status=${status}`}
               className={`pill ${
-                searchParams.status === status ? "bg-brand-600 text-white" : "bg-line/70 text-ink-soft hover:bg-line"
+                searchParams.status === status
+                  ? "bg-brand-600 text-white"
+                  : "bg-line/70 text-ink-soft hover:bg-line"
               }`}
             >
               {status}
@@ -80,8 +97,10 @@ export default function ProjectsPage({
           <EmptyState>{dict.common.noResults}</EmptyState>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} locale={locale} dict={dict} />
+            {projects.map((project, i) => (
+              <Reveal key={project.id} delay={Math.min(i, 6) * 70}>
+                <ProjectCard project={project} locale={locale} dict={dict} />
+              </Reveal>
             ))}
           </div>
         )}
