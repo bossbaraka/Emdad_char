@@ -7,3 +7,6 @@ tsconfig.tsbuildinfo
 .env
 npm-debug.log*
 .DS_Store
+
+# Local image research downloads (not publication assets)
+image-search/
