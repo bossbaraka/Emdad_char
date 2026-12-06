@@ -308,10 +308,16 @@ donations on every webhook, so the headline number cannot drift from the ledger.
 - Semantic landmarks, a skip link, visible focus rings, `aria-current` on navigation, labelled form controls,
   `aria-pressed` on amount presets, `role="progressbar"` with `aria-valuenow` on funding bars, and `aria-live`
   messaging on form results.
-- Colour pairings chosen to clear WCAG 2.2 AA contrast; body copy is `#374151` on `#faf8f4`.
-- `prefers-reduced-motion` disables transitions and smooth scrolling.
+- Colour pairings clear WCAG 2.2 AA. Body copy is `#111A26`-on-`#F6F5F1`; secondary text `#5D6875` on paper
+  measures 5.2:1, and light text on the navy bands is held at ≥70% opacity (5.5:1 on `#0B1E36`). The admin rail
+  declares `data-surface="dark"` so focus rings switch to the light outline there.
+- `<html lang>` and `dir` are resolved by the middleware from the URL segment and emitted by the root layout, so
+  English pages are not served inside an Arabic document. The admin area is always English and LTR.
+- Wide record tables scroll inside their own container rather than the page; every table has a caption and
+  `scope="col"` headers.
+- `prefers-reduced-motion` disables transitions and smooth scrolling; the carousel never autostarts under it.
 - Images carry explicit aspect ratios and lazy loading to protect CLS/LCP; public pages render on the server
-  with no blocking client data fetches, and shared JS is 87 kB.
+  with no blocking client data fetches, and shared JS is 103 kB.
 
 ---
 
@@ -326,6 +332,10 @@ donations on every webhook, so the headline number cannot drift from the ledger.
   limiting and audit logging are in place to build on.
 - **Content authoring UI** is read/approve oriented; article bodies are seeded through `db/seed.mjs`. Approval
   gating (`content.approve`) is enforced.
+- **Admin create/edit screens** cover projects, programmes and campaigns. Reports, partners, media metadata and
+  user administration are list views; those records are created through the API or the seed.
+- **Without a payment provider** the donation is recorded as pending and the donor is taken to the status page
+  with its reference. Nothing is ever shown as confirmed on a redirect alone.
 - The public beneficiary application portal is deliberately out of scope, but `beneficiaries` is a normal domain
   module with no admin-only coupling, so a portal can be layered on it.
 
