@@ -343,7 +343,9 @@ donations on every webhook, so the headline number cannot drift from the ledger.
 
 1. Install with `npm ci`, build with `npm run build`, then run `npm start` behind a TLS-terminating reverse proxy.
    The start command applies the idempotent SQLite schema before launching Next.js.
-2. Set `NOTIFICATIONS_EMAIL` for operational notices. Stripe is optional: set `STRIPE_SECRET_KEY` and
+2. Set `NOTIFICATIONS_EMAIL` for operational notices and `NEXT_PUBLIC_SITE_URL` to the public origin —
+   without it `metadataBase` stays unset (Next falls back to the request host for social previews) rather than
+   publishing a placeholder domain. Stripe is optional: set `STRIPE_SECRET_KEY` and
    `STRIPE_WEBHOOK_SECRET` only when enabling live payments. Never commit `.env`. `AUTH_SECRET` remains in the
    example env file but is not currently read by the application.
 3. Put `data/emdad.db` on a persistent volume and back up nightly with `sqlite3 data/emdad.db ".backup …"`
