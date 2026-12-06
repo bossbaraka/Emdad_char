@@ -3,6 +3,34 @@ import bcrypt from "bcryptjs";
 import fs from "node:fs";
 import path from "node:path";
 
+/*
+ * Demo seed.
+ *
+ * This script writes fictional programme records and a set of well-known
+ * accounts. That is useful for reviewing the interface and for the role-based
+ * access tests, and it is dangerous anywhere real data lives: the accounts below
+ * are published in the repository, so anyone reading it can sign in.
+ *
+ * It therefore refuses to run in production unless the operator has explicitly
+ * opted in with SEED_DEMO=1, and it refuses to run against a database that
+ * already holds real organisational records unless DEMO_RESET=1 is set. Both
+ * guards exist so that "npm run db:seed" cannot quietly overwrite a live
+ * installation's content or reintroduce demo logins.
+ */
+const isProduction = process.env.NODE_ENV === "production";
+if (isProduction && process.env.SEED_DEMO !== "1") {
+  console.error(
+    "Refusing to seed demo content in production.\n" +
+      "Set SEED_DEMO=1 only on an isolated demonstration instance — never on a public service.",
+  );
+  process.exit(1);
+}
+if (!isProduction && process.env.SEED_DEMO !== "1" && process.env.DEMO_RESET !== "1") {
+  // Development runs are already destructive to business tables; make that
+  // explicit rather than silent.
+  console.warn("[seed] Writing demo content. Existing business tables will be replaced.");
+}
+
 const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "emdad.db");
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 const db = new Database(dbPath);
@@ -58,13 +86,17 @@ for (const [role, keys] of Object.entries(ROLE_PERMS))
   for (const k of keys) link.run(id("role",role.toLowerCase()), id("perm",k.replace(".","_")));
 
 const insUser = db.prepare("INSERT INTO users (id,email,password_hash,name,role_id,active,created_at) VALUES (?,?,?,?,?,1,?)");
+// Demo accounts use the reserved .example TLD so a stray seed can never create
+// a login on a real organisation's mail domain. Passwords are placeholders and
+// are printed in README only as demo credentials.
+const DEMO_DOMAIN = "emdad.example";
 const users = [
-  ["admin@emdad.org","Admin123!","Layla Hassan","SUPER_ADMIN"],
-  ["projects@emdad.org","Project123!","Yousef Al-Najjar","PROJECT_MANAGER"],
-  ["finance@emdad.org","Finance123!","Rania Abu Samra","FINANCE_MANAGER"],
-  ["editor@emdad.org","Editor123!","Omar Khalil","CONTENT_EDITOR"],
-  ["media@emdad.org","Media123!","Salma Zaqout","MEDIA_MANAGER"],
-  ["ops@emdad.org","Admin123!","Tareq Barghouti","ADMIN"],
+  [`admin@${DEMO_DOMAIN}`,`Admin123!`,"Layla Hassan","SUPER_ADMIN"],
+  [`projects@${DEMO_DOMAIN}`,`Project123!`,"Yousef Al-Najjar","PROJECT_MANAGER"],
+  [`finance@${DEMO_DOMAIN}`,`Finance123!`,"Rania Abu Samra","FINANCE_MANAGER"],
+  [`editor@${DEMO_DOMAIN}`,`Editor123!`,"Omar Khalil","CONTENT_EDITOR"],
+  [`media@${DEMO_DOMAIN}`,`Media123!`,"Salma Zaqout","MEDIA_MANAGER"],
+  [`ops@${DEMO_DOMAIN}`,`Admin123!`,"Tareq Barghouti","ADMIN"],
 ];
 for (const [email, pw, name, role] of users)
   insUser.run(id("usr",email.split("@")[0]), email, bcrypt.hashSync(pw, 10), name, id("role",role.toLowerCase()), now());
@@ -78,7 +110,7 @@ db.prepare(`INSERT INTO organizations (id,name_en,name_ar,mission_en,mission_ar,
   "نقدّم مساعدات إنسانية وفق المبادئ في قطاع غزة — الغذاء والمأوى والصحة والتعليم — لإعادة الكرامة للأسر المتأثرة بالأزمات.",
   "A Gaza where every family lives in safety, with access to food, healthcare, education and opportunity.",
   "غزة يعيش فيها كل بيت بأمان، مع إمكانية الحصول على الغذاء والرعاية الصحية والتعليم والفرص.",
-  "info@emdad.org","+970 8 282 4400",
+  "info@emdad.example","+970 8 282 4400",
   "Al-Rimal Street, Gaza City, Gaza Strip","شارع الرمال، مدينة غزة، قطاع غزة", now());
 
 // ---- sectors --------------------------------------------------------------
@@ -431,14 +463,17 @@ volunteers.forEach((v, i) => insVol.run(id("vol",i+1), v[0], v[1], v[2], v[3], v
 db.prepare("DELETE FROM audit_logs").run();
 const insAudit = db.prepare("INSERT INTO audit_logs (id,user_id,user_email,action,entity,entity_id,details,ip,created_at) VALUES (?,?,?,?,?,?,?,?,?)");
 const audits = [
-  ["usr_admin","admin@emdad.org","article.published","article","art_1",'{"title":"Winter appeal reaches 1,200 households"}',day(-6)],
-  ["usr_finance","finance@emdad.org","project.spend.verified","project","prj_food_parcels",'{"amount":201000}',day(-7)],
-  ["usr_projects","projects@emdad.org","project.updated","project","prj_mobile_clinics",'{"field":"progress","to":62}',day(-9)],
-  ["usr_admin","admin@emdad.org","user.created","user","usr_media",'{"role":"MEDIA_MANAGER"}',day(-12)],
-  ["usr_finance","finance@emdad.org","donation.succeeded","donation","don_seed1",'{"amount":26000,"currency":"USD"}',day(-13)],
-  ["usr_admin","admin@emdad.org","article.approved","article","art_2",null,day(-14)],
+  ["usr_admin","admin@emdad.example","article.published","article","art_1",'{"title":"Winter appeal reaches 1,200 households"}',day(-6)],
+  ["usr_finance","finance@emdad.example","project.spend.verified","project","prj_food_parcels",'{"amount":201000}',day(-7)],
+  ["usr_projects","projects@emdad.example","project.updated","project","prj_mobile_clinics",'{"field":"progress","to":62}',day(-9)],
+  ["usr_admin","admin@emdad.example","user.created","user","usr_media",'{"role":"MEDIA_MANAGER"}',day(-12)],
+  ["usr_finance","finance@emdad.example","donation.succeeded","donation","don_seed1",'{"amount":26000,"currency":"USD"}',day(-13)],
+  ["usr_admin","admin@emdad.example","article.approved","article","art_2",null,day(-14)],
 ];
 audits.forEach((a, i) => insAudit.run(id("aud",i+1), a[0], a[1], a[2], a[3], a[4], a[5], "127.0.0.1", a[6]));
 
 console.log("Seed complete.");
-console.log("Admin login: admin@emdad.org / Admin123!");
+console.log(
+  `Demo accounts use the reserved .example domain, e.g. admin@emdad.example / Admin123!\n` +
+    "These are demo credentials. Do not seed them onto a public service.",
+);

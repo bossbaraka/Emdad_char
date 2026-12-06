@@ -46,6 +46,12 @@ export function donationReceipt(to: string, reference: string, amountLabel: stri
 }
 
 export function internalInquiryNotice(subject: string, from: string) {
-  const to = process.env.NOTIFICATIONS_EMAIL ?? "info@emdad.example";
+  // No placeholder recipient: an unset mailbox means the notice cannot be
+  // routed, and silently sending to a made-up address would hide that.
+  const to = process.env.NOTIFICATIONS_EMAIL;
+  if (!to) {
+    console.warn("[notifications] NOTIFICATIONS_EMAIL is not set; inquiry notice not routed.");
+    return Promise.resolve(false);
+  }
   return notify({ to, kind: "internal", subject: `New inquiry: ${subject}`, body: `From: ${from}` });
 }

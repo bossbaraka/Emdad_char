@@ -3,17 +3,43 @@
 # `npm start` applies the idempotent SQLite schema before Next.js starts and
 # binds to Render's injected PORT. See README.md → Deploying to Render for
 # persistent-disk and safe demo-data notes.
+#
+# Two things must be true before this can hold real data:
+#
+# 1. The disk below is mounted and DATABASE_PATH points at it. Render's default
+#    filesystem is ephemeral: without a disk, every deploy silently starts from
+#    an empty database. The free plan does not offer disks, so a free-plan
+#    deployment is for demonstration only.
+# 2. The demo seed is never run here. db/seed.mjs refuses to run when
+#    NODE_ENV=production unless SEED_DEMO=1, and the demo accounts are
+#    documented as demo-only in README.md.
 services:
   - type: web
     name: emdad-char
     runtime: node
-    plan: free
+    # `free` cannot attach a disk. Move to a paid plan before storing real
+    # donations, beneficiary records or audit entries.
+    plan: starter
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /ar
+    disk:
+      name: emdad-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       # better-sqlite3@13 requires Node >=22; .nvmrc and package.json pin it.
+      # Point the database at the mounted disk, not the ephemeral build root.
       - key: DATABASE_PATH
-        value: ./data/emdad.db
+        value: /var/data/emdad.db
+      # The organisation's monitored mailbox. Replace before going live.
       - key: NOTIFICATIONS_EMAIL
-        value: info@emdad.org
+        sync: false
+      # Canonical public address, used for metadata and receipts.
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      # Payment keys are set in the dashboard, never committed.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false

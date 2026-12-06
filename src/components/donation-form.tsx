@@ -11,6 +11,17 @@ type Campaign = { id: string; title_en: string; title_ar: string };
 
 const PRESETS = [25, 50, 100, 250];
 
+/*
+ * Donation form.
+ *
+ * Structure follows the order a donor decides in: what the gift is for, how
+ * much, then who it is from. Fieldsets are separated by rules rather than being
+ * wrapped in separate rounded cards, so the form reads as one continuous
+ * document with three sections instead of three floating panels.
+ *
+ * Every state (error, pending, test mode) is announced to assistive technology
+ * and printed next to the control that caused it.
+ */
 export function DonationForm({
   dict,
   locale,
@@ -28,6 +39,7 @@ export function DonationForm({
   initialCampaignId?: string;
   paymentsEnabled: boolean;
 }) {
+  const ar = locale === "ar";
   const initialCampaign = campaigns.find((c) => c.id === initialCampaignId);
   const [amount, setAmount] = useState<string>("100");
   const [custom, setCustom] = useState(false);
@@ -65,7 +77,8 @@ export function DonationForm({
     }
 
     if (!idempotencyKey.current) {
-      idempotencyKey.current = globalThis.crypto?.randomUUID?.() ?? `don_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      idempotencyKey.current =
+        globalThis.crypto?.randomUUID?.() ?? `don_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     }
 
     setSubmitting(true);
@@ -99,6 +112,16 @@ export function DonationForm({
         return;
       }
 
+      // No payment provider in this environment. The donation is recorded as
+      // pending, so the honest next screen is the status page with its real
+      // reference — not a dead end on the form.
+      if (data.donationId) {
+        window.location.href = `/${locale}/donate/thank-you?id=${encodeURIComponent(data.donationId)}${
+          data.reference ? `&ref=${encodeURIComponent(data.reference)}` : ""
+        }`;
+        return;
+      }
+
       setError(data.message ?? dict.donate.devModeBody);
       setSubmitting(false);
       idempotencyKey.current = null;
@@ -108,17 +131,26 @@ export function DonationForm({
     }
   }
 
+  const designatedProject = projects.find((p) => p.id === projectId);
+
   return (
-    <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[1fr_340px]" noValidate>
-      <div className="space-y-7">
-        {/* Designation */}
-        <fieldset className="card p-6">
-          <legend className="mb-4 px-1 text-sm font-semibold text-ink">{dict.donate.designation}</legend>
-          <div className="space-y-2.5">
+    <form onSubmit={onSubmit} className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-12" noValidate>
+      <div>
+        {/* ---------- 01 Designation ---------- */}
+        <fieldset>
+          <legend className="rule-label w-full">
+            <span className="tabular pe-2.5 text-clay-400">01</span>
+            {dict.donate.designation}
+            <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+          </legend>
+
+          <div className="mt-4 space-y-2">
             <label
               className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors",
-                designation === "GENERAL" ? "border-brand-500 bg-brand-50/50" : "border-line hover:border-brand-300",
+                "flex cursor-pointer items-start gap-3 border p-4 transition-colors",
+                designation === "GENERAL"
+                  ? "border-brand-600 bg-brand-50/40"
+                  : "border-rule hover:border-brand-300",
               )}
             >
               <input
@@ -133,14 +165,21 @@ export function DonationForm({
                 className="mt-0.5 h-4 w-4 accent-brand-600"
               />
               <span>
-                <span className="block text-sm font-medium text-ink">{dict.donate.generalFund}</span>
-                <span className="mt-0.5 block text-xs text-ink-muted">{dict.donate.allocationBody.slice(0, 90)}…</span>
+                <span className="block text-small font-semibold text-ink">{dict.donate.generalFund}</span>
+                <span className="mt-0.5 block text-[11px] leading-relaxed text-ink-muted">
+                  {ar
+                    ? "يُخصَّص شهريًا بحسب أحدث تقييم للاحتياجات، وتُنشَر طريقة التوزيع."
+                    : "Allocated monthly against the latest needs assessment; the split is published."}
+                </span>
               </span>
             </label>
+
             <label
               className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors",
-                designation === "PROJECT" ? "border-brand-500 bg-brand-50/50" : "border-line hover:border-brand-300",
+                "flex cursor-pointer items-start gap-3 border p-4 transition-colors",
+                designation === "PROJECT"
+                  ? "border-brand-600 bg-brand-50/40"
+                  : "border-rule hover:border-brand-300",
               )}
             >
               <input
@@ -152,13 +191,14 @@ export function DonationForm({
                 className="mt-0.5 h-4 w-4 accent-brand-600"
               />
               <span className="flex-1">
-                <span className="block text-sm font-medium text-ink">{dict.donate.projectSpecific}</span>
+                <span className="block text-small font-semibold text-ink">{dict.donate.projectSpecific}</span>
                 {designation === "PROJECT" && (
                   <select
                     aria-label={dict.donate.selectProject}
                     value={projectId}
                     onChange={(e) => setProjectId(e.target.value)}
                     className="field mt-2.5"
+                    aria-describedby="project-note"
                   >
                     <option value="">{dict.donate.selectProject}</option>
                     {projects.map((project) => (
@@ -171,6 +211,9 @@ export function DonationForm({
               </span>
             </label>
           </div>
+          <p id="project-note" className="mt-2 text-[11px] leading-relaxed text-ink-muted">
+            {dict.donate.allocationBody}
+          </p>
 
           {campaigns.length > 0 && (
             <div className="mt-5">
@@ -192,17 +235,22 @@ export function DonationForm({
               </select>
             </div>
           )}
-          {initialCampaign && (
-            <p className="mt-3 text-xs text-brand-700">
+          {initialCampaign && !campaignId && (
+            <p className="mt-2 text-[11px] text-brand-700">
               {locale === "ar" ? initialCampaign.title_ar : initialCampaign.title_en}
             </p>
           )}
         </fieldset>
 
-        {/* Amount */}
-        <fieldset className="card p-6">
-          <legend className="mb-4 px-1 text-sm font-semibold text-ink">{dict.donate.amount}</legend>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {/* ---------- 02 Amount ---------- */}
+        <fieldset className="mt-10">
+          <legend className="rule-label w-full">
+            <span className="tabular pe-2.5 text-clay-400">02</span>
+            {dict.donate.amount}
+            <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+          </legend>
+
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PRESETS.map((preset) => (
               <button
                 key={preset}
@@ -213,52 +261,56 @@ export function DonationForm({
                 }}
                 aria-pressed={!custom && amount === String(preset)}
                 className={cn(
-                  "rounded-lg border py-3 text-sm font-semibold transition-colors",
+                  "border py-3 text-small font-semibold tabular transition-colors",
                   !custom && amount === String(preset)
-                    ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-line text-ink-soft hover:border-brand-300",
+                    ? "border-brand-600 bg-brand-50 text-brand-800"
+                    : "border-rule text-ink-soft hover:border-brand-400",
                 )}
               >
                 ${preset}
               </button>
             ))}
           </div>
+
           <div className="mt-4">
             <label htmlFor="amount" className="label">
               {dict.donate.custom} (USD)
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute inset-y-0 grid w-10 place-items-center text-sm text-ink-muted start-0">
+              <span className="pointer-events-none absolute inset-y-0 grid w-10 place-items-center text-small text-ink-muted start-0">
                 $
               </span>
               <input
                 id="amount"
                 inputMode="decimal"
-                value={custom ? amount : amount}
+                value={amount}
                 onChange={(e) => {
                   setCustom(true);
                   setAmount(e.target.value.replace(/[^\d.]/g, ""));
                 }}
                 onFocus={() => setCustom(true)}
-                className="field ps-9 text-base font-semibold"
+                className="field ps-9 text-base font-semibold tabular"
                 aria-describedby="amount-hint"
               />
             </div>
-            <p id="amount-hint" className="mt-1 text-[11px] text-ink-muted">
+            <p id="amount-hint" className="mt-1.5 text-[11px] leading-relaxed text-ink-muted">
               {dict.donate.monthlyNote}
             </p>
           </div>
         </fieldset>
 
-        {/* Donor */}
-        <fieldset className="card p-6">
-          <legend className="mb-4 px-1 text-sm font-semibold text-ink">{dict.donate.name}</legend>
-          <div className="space-y-4">
+        {/* ---------- 03 Donor ---------- */}
+        <fieldset className="mt-10">
+          <legend className="rule-label w-full">
+            <span className="tabular pe-2.5 text-clay-400">03</span>
+            {ar ? "بيانات المتبرع" : "Donor details"}
+            <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+          </legend>
+
+          <div className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="donor-name" className="label">
-                  {dict.donate.name}
-                </label>
+                <label htmlFor="donor-name" className="label">{dict.donate.name}</label>
                 <input
                   id="donor-name"
                   name="name"
@@ -271,7 +323,7 @@ export function DonationForm({
               </div>
               <div>
                 <label htmlFor="donor-email" className="label">
-                  {dict.donate.email} *
+                  {dict.donate.email} <span className="text-clay-500" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="donor-email"
@@ -289,63 +341,80 @@ export function DonationForm({
               </div>
             </div>
             <p id="email-hint" className="text-[11px] text-ink-muted">
-              {dict.donate.subtitle}
+              {ar
+                ? "نستخدم هذا العنوان لإرسال الإيصال فقط."
+                : "Used only to send your receipt."}
             </p>
-            <label className="flex items-start gap-2.5 text-sm text-ink-soft">
-              <input
-                type="checkbox"
-                checked={anonymous}
-                onChange={(e) => setAnonymous(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-brand-600"
-              />
-              {dict.donate.anonymous}
-            </label>
-            <label className="flex items-start gap-2.5 text-sm text-ink-soft">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-brand-600"
-              />
-              {dict.donate.consent}
-            </label>
+
+            <div className="space-y-2.5 border-t border-rule pt-4">
+              <label className="flex items-start gap-2.5 text-small text-ink-soft">
+                <input
+                  type="checkbox"
+                  checked={anonymous}
+                  onChange={(e) => setAnonymous(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-brand-600"
+                />
+                <span>
+                  {dict.donate.anonymous}
+                  <span className="mt-0.5 block text-[11px] text-ink-muted">
+                    {ar
+                      ? "يبقى البريد مطلوبًا لإصدار الإيصال."
+                      : "An email address is still required to issue a receipt."}
+                  </span>
+                </span>
+              </label>
+              <label className="flex items-start gap-2.5 text-small text-ink-soft">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-brand-600"
+                />
+                {dict.donate.consent}
+              </label>
+            </div>
           </div>
         </fieldset>
+
+        {error && (
+          <p className="mt-6 border-s-2 border-rose-600 bg-rose-50 px-3 py-2 text-small text-rose-900" role="alert">
+            {error}
+          </p>
+        )}
       </div>
 
-      {/* Summary */}
+      {/* ---------- Summary ---------- */}
       <aside>
-        <div className="card sticky top-24 p-6">
-          <h2 className="text-sm font-semibold text-ink">{dict.donate.summary}</h2>
-          <dl className="mt-4 space-y-3 border-b border-line pb-4 text-sm">
-            <div className="flex justify-between gap-3">
+        <div className="border border-ink/20 bg-paper p-5 lg:sticky lg:top-24">
+          <h2 className="text-kicker font-semibold uppercase text-ink-muted">{dict.donate.summary}</h2>
+
+          <dl className="mt-4 space-y-3 border-b border-rule pb-4 text-small">
+            <div className="flex items-baseline justify-between gap-3">
               <dt className="text-ink-muted">{dict.donate.amount}</dt>
-              <dd className="font-semibold tabular-nums">{formatMoney(amountMinor, "USD", locale)}</dd>
+              <dd className="tabular text-h4 font-semibold text-ink">{formatMoney(amountMinor, "USD", locale)}</dd>
             </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-ink-muted">{dict.donate.designation}</dt>
-              <dd className="text-end font-medium">
+            <div className="flex items-start justify-between gap-3">
+              <dt className="shrink-0 text-ink-muted">{dict.donate.frequency}</dt>
+              <dd className="text-end font-medium">{dict.donate.oneTime}</dd>
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="shrink-0 text-ink-muted">{dict.donate.designation}</dt>
+              <dd className="text-end text-ink-soft">
                 {designation === "GENERAL"
                   ? dict.campaigns.general
-                  : projects.find((p) => p.id === projectId)?.[locale === "ar" ? "title_ar" : "title_en"] ??
-                    dict.donate.selectProject}
+                  : designatedProject?.[locale === "ar" ? "title_ar" : "title_en"] ?? dict.donate.selectProject}
               </dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-ink-muted">{dict.donate.frequency}</dt>
-              <dd className="font-medium">{dict.donate.oneTime}</dd>
             </div>
           </dl>
 
-          {error && (
-            <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700" role="alert">
-              {error}
-            </p>
-          )}
-
           <button type="submit" className="btn-primary mt-5 w-full" disabled={submitting}>
-            {submitting ? dict.common.loading : paymentsEnabled ? dict.donate.submit : dict.donate.devModeTitle}
+            {submitting
+              ? dict.common.loading
+              : paymentsEnabled
+                ? dict.donate.submit
+                : dict.donate.devModeTitle}
           </button>
+
           <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">{dict.donate.taxNote}</p>
         </div>
       </aside>

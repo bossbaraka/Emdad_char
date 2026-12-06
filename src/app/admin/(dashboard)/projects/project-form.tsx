@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FormSection, Field, FieldGrid, FormActions, inputClass } from "@/components/admin/form";
 
 export interface ProjectFormValues {
   id?: string;
@@ -11,6 +12,14 @@ export interface ProjectFormValues {
   imageUrl: string; published: boolean;
 }
 
+/*
+ * Project editor.
+ *
+ * Fields are grouped by the decision they belong to — what this is, where it sits
+ * in the programme structure, what it claims with numbers, who may see it — and
+ * the numeric section states plainly which figures are computed rather than
+ * typed, so nobody tries to "correct" raised income by hand.
+ */
 export function ProjectForm({
   initial,
   sectors,
@@ -51,127 +60,125 @@ export function ProjectForm({
     }
   }
 
-  return (
-    <form onSubmit={onSubmit} className="grid gap-5 xl:grid-cols-[1fr_320px]">
-      <div className="space-y-5">
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Identity</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="titleEn" className="label">Title (English) *</label>
-              <input id="titleEn" className="field" value={values.titleEn} onChange={(e) => update("titleEn", e.target.value)} required />
-            </div>
-            <div>
-              <label htmlFor="titleAr" className="label">Title (Arabic) *</label>
-              <input id="titleAr" className="field" dir="rtl" value={values.titleAr} onChange={(e) => update("titleAr", e.target.value)} required />
-            </div>
-            <div>
-              <label htmlFor="descEn" className="label">Description (English)</label>
-              <textarea id="descEn" rows={5} className="field resize-y" value={values.descEn} onChange={(e) => update("descEn", e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="descAr" className="label">Description (Arabic)</label>
-              <textarea id="descAr" rows={5} className="field resize-y" dir="rtl" value={values.descAr} onChange={(e) => update("descAr", e.target.value)} />
-            </div>
-          </div>
-        </div>
+  const budgetUsd = (values.budget / 100).toLocaleString("en-US", { minimumFractionDigits: 2 });
+  const spentUsd = (values.spent / 100).toLocaleString("en-US", { minimumFractionDigits: 2 });
 
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Classification</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="sector" className="label">Sector</label>
-              <select id="sector" className="field" value={values.sectorId} onChange={(e) => update("sectorId", e.target.value)}>
-                <option value="">—</option>
+  return (
+    <form onSubmit={onSubmit} className="grid gap-2 xl:grid-cols-[1fr_17rem]">
+      <div className="space-y-2">
+        <FormSection
+          index="01"
+          title="Identity"
+          description="Both languages are required. The Arabic title appears first on Arabic pages."
+        >
+          <FieldGrid>
+            <Field id="titleEn" label="Title — English" required>
+              <input id="titleEn" className={inputClass} value={values.titleEn} onChange={(e) => update("titleEn", e.target.value)} required />
+            </Field>
+            <Field id="titleAr" label="Title — Arabic" required>
+              <input id="titleAr" className={inputClass} dir="rtl" value={values.titleAr} onChange={(e) => update("titleAr", e.target.value)} required />
+            </Field>
+            <Field id="descEn" label="Description — English">
+              <textarea id="descEn" rows={5} className={`${inputClass} resize-y`} value={values.descEn} onChange={(e) => update("descEn", e.target.value)} />
+            </Field>
+            <Field id="descAr" label="Description — Arabic">
+              <textarea id="descAr" rows={5} className={`${inputClass} resize-y`} dir="rtl" value={values.descAr} onChange={(e) => update("descAr", e.target.value)} />
+            </Field>
+          </FieldGrid>
+        </FormSection>
+
+        <FormSection
+          index="02"
+          title="Placement"
+          description="Sector and programme determine where this project is listed on the public site."
+        >
+          <FieldGrid>
+            <Field id="sector" label="Sector">
+              <select id="sector" className={inputClass} value={values.sectorId} onChange={(e) => update("sectorId", e.target.value)}>
+                <option value="">Unclassified</option>
                 {sectors.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
               </select>
-            </div>
-            <div>
-              <label htmlFor="program" className="label">Program</label>
-              <select id="program" className="field" value={values.programId} onChange={(e) => update("programId", e.target.value)}>
-                <option value="">—</option>
+            </Field>
+            <Field id="program" label="Programme">
+              <select id="program" className={inputClass} value={values.programId} onChange={(e) => update("programId", e.target.value)}>
+                <option value="">Standalone</option>
                 {programs.map((p) => <option key={p.id} value={p.id}>{p.title_en}</option>)}
               </select>
-            </div>
-            <div>
-              <label htmlFor="location" className="label">Location</label>
-              <input id="location" className="field" value={values.location} onChange={(e) => update("location", e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="status" className="label">Status</label>
-              <select id="status" className="field" value={values.status} onChange={(e) => update("status", e.target.value)}>
-                {["DRAFT", "PLANNED", "ACTIVE", "ON_HOLD", "COMPLETED", "ARCHIVED"].map((s) => <option key={s} value={s}>{s}</option>)}
+            </Field>
+            <Field id="location" label="Location">
+              <input id="location" className={inputClass} value={values.location} onChange={(e) => update("location", e.target.value)} />
+            </Field>
+            <Field id="status" label="Lifecycle status">
+              <select id="status" className={inputClass} value={values.status} onChange={(e) => update("status", e.target.value)}>
+                {["DRAFT", "PLANNED", "ACTIVE", "ON_HOLD", "COMPLETED", "ARCHIVED"].map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
               </select>
-            </div>
-            <div>
-              <label htmlFor="startDate" className="label">Start date</label>
-              <input id="startDate" type="date" className="field" value={values.startDate} onChange={(e) => update("startDate", e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="endDate" className="label">End date</label>
-              <input id="endDate" type="date" className="field" value={values.endDate} onChange={(e) => update("endDate", e.target.value)} />
-            </div>
-          </div>
-        </div>
+            </Field>
+            <Field id="startDate" label="Start date">
+              <input id="startDate" type="date" className={inputClass} value={values.startDate} onChange={(e) => update("startDate", e.target.value)} />
+            </Field>
+            <Field id="endDate" label="End date">
+              <input id="endDate" type="date" className={inputClass} value={values.endDate} onChange={(e) => update("endDate", e.target.value)} />
+            </Field>
+          </FieldGrid>
+        </FormSection>
 
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Indicators (USD)</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="target" className="label">Target beneficiaries</label>
-              <input id="target" type="number" min={0} className="field" value={values.targetBeneficiaries} onChange={(e) => update("targetBeneficiaries", Number(e.target.value))} />
-            </div>
-            <div>
-              <label htmlFor="progress" className="label">Progress %</label>
-              <input id="progress" type="number" min={0} max={100} className="field" value={values.progress} onChange={(e) => update("progress", Number(e.target.value))} />
-            </div>
-            <div>
-              <label htmlFor="budget" className="label">Budget (minor units)</label>
-              <input id="budget" type="number" min={0} className="field" value={values.budget} onChange={(e) => update("budget", Number(e.target.value))} />
-            </div>
-            <div>
-              <label htmlFor="spent" className="label">Reported spend (minor units)</label>
-              <input id="spent" type="number" min={0} className="field" value={values.spent} onChange={(e) => update("spent", Number(e.target.value))} />
-            </div>
-          </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
-            Raised amounts are computed from confirmed donations and cannot be edited here. Changing reported spend clears finance verification until it is reviewed again.
-          </p>
-        </div>
+        <FormSection
+          index="03"
+          title="Indicators"
+          description="Amounts are stored in USD minor units and displayed as dollars."
+          footer="Raised income is computed from confirmed donations and cannot be typed here. Editing reported spend clears the finance verification flag until the figure is reviewed again."
+        >
+          <FieldGrid>
+            <Field id="target" label="Target beneficiaries" hint="households">
+              <input id="target" type="number" min={0} className={inputClass} value={values.targetBeneficiaries} onChange={(e) => update("targetBeneficiaries", Number(e.target.value))} />
+            </Field>
+            <Field id="progress" label="Progress" hint="percent complete">
+              <input id="progress" type="number" min={0} max={100} className={inputClass} value={values.progress} onChange={(e) => update("progress", Number(e.target.value))} />
+            </Field>
+            <Field id="budget" label="Budget" hint={`≈ $${budgetUsd}`}>
+              <input id="budget" type="number" min={0} className={`${inputClass} tabular`} value={values.budget} onChange={(e) => update("budget", Number(e.target.value))} />
+            </Field>
+            <Field id="spent" label="Reported spend" hint={`≈ $${spentUsd}`}>
+              <input id="spent" type="number" min={0} className={`${inputClass} tabular`} value={values.spent} onChange={(e) => update("spent", Number(e.target.value))} />
+            </Field>
+          </FieldGrid>
+        </FormSection>
       </div>
 
-      <aside className="space-y-5">
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Publication</h3>
-          <label className="flex items-start gap-2.5 text-sm text-ink-soft">
+      <aside className="space-y-2 self-start xl:sticky xl:top-[4.5rem]">
+        <FormSection index="04" title="Publication">
+          <label className="flex items-start gap-2.5 text-[11.5px] text-ink-soft">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-brand-600"
+              className="mt-0.5 h-3.5 w-3.5 accent-brand-700"
               checked={values.published}
               disabled={!canPublish}
               onChange={(e) => update("published", e.target.checked)}
             />
             <span>
-              Published on public site
-              {!canPublish && <span className="mt-1 block text-[11px] text-ink-muted">Requires projects.publish</span>}
+              Visible on the public site
+              {!canPublish && (
+                <span className="mt-0.5 block text-[10px] leading-relaxed text-ink-muted">
+                  Your role cannot publish. Save as a draft and ask an approver.
+                </span>
+              )}
             </span>
           </label>
-          <div className="mt-4">
-            <label htmlFor="image" className="label">Featured image URL</label>
-            <input id="image" className="field" value={values.imageUrl} onChange={(e) => update("imageUrl", e.target.value)} placeholder="https://…" dir="ltr" />
-          </div>
-        </div>
+          <Field id="image" label="Featured image URL" hint="optional">
+            <input id="image" className={inputClass} value={values.imageUrl} onChange={(e) => update("imageUrl", e.target.value)} placeholder="https://…" dir="ltr" />
+          </Field>
+        </FormSection>
 
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          {message && (
-            <p className={`mb-3 rounded-lg px-3 py-2 text-xs ${message.kind === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700"}`} role="status">
-              {message.text}
-            </p>
-          )}
-          <button type="submit" className="btn-primary w-full" disabled={saving}>
-            {saving ? "Saving…" : "Save project"}
-          </button>
-          <a href="/admin/projects" className="btn-ghost mt-2 w-full">Cancel</a>
+        <div className="border border-[#DDE0DA] bg-white p-4">
+          <FormActions
+            saving={saving}
+            label={initial.id ? "Save changes" : "Create project"}
+            cancelHref="/admin/projects"
+            message={message}
+          />
+          <p className="mt-2 text-[10px] leading-relaxed text-ink-muted">
+            Every change is attributed to your account in the audit log.
+          </p>
         </div>
       </aside>
     </form>

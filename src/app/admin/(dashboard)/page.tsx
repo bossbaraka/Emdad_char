@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/modules/identity/guard";
 import { can } from "@/modules/identity/service";
-import { AdminShell, AdminCard } from "@/components/admin/shell";
+import { AdminShell, AdminCard, Metric, StatusChip } from "@/components/admin/shell";
 import { listAllProjects } from "@/modules/projects/service";
 import { listAllPrograms } from "@/modules/programs/service";
 import { listAllCampaigns } from "@/modules/campaigns/service";
@@ -10,10 +10,18 @@ import { aggregateBeneficiaryStats } from "@/modules/beneficiaries/service";
 import { listPendingArticles } from "@/modules/content/service";
 import { listAudit } from "@/modules/audit/service";
 import { listInquiries } from "@/modules/inquiries/service";
-import { formatMoney, formatNumber, percent } from "@/lib/money";
+import { formatDateShort, formatMoney, formatNumber, percent } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
+/*
+ * Overview.
+ *
+ * A duty console rather than a dashboard of gauges: the figures a coordinator
+ * checks at the start of a shift, then the queues that need a decision, then the
+ * audit trail. Each figure states what it is computed from so nobody has to
+ * guess whether "total raised" means confirmed or pledged.
+ */
 export default async function AdminOverviewPage() {
   const user = await requireUser();
 
@@ -23,176 +31,212 @@ export default async function AdminOverviewPage() {
   const stats = donationStats();
   const beneficiaries = aggregateBeneficiaryStats();
   const pending = listPendingArticles();
-  const audits = listAudit(6);
+  const audits = listAudit(8);
   const inquiries = listInquiries(5);
 
-  const cards = [
-    { label: "Active projects", value: formatNumber(projects.filter((p) => p.status === "ACTIVE").length, "en"), href: "/admin/projects", show: true },
-    { label: "Active programs", value: formatNumber(programs.filter((p) => p.status === "ACTIVE").length, "en"), href: "/admin/programs", show: true },
-    {
-      label: "Total raised (confirmed)",
-      value: formatMoney(stats.succeeded, "USD", "en"),
-      href: can(user, "donations.view") ? "/admin/donations" : undefined,
-      show: can(user, "donations.view"),
-    },
-    {
-      label: "Pending approvals",
-      value: formatNumber(pending.length, "en"),
-      href: "/admin/content",
-      show: can(user, "content.update"),
-    },
-    {
-      label: "Beneficiaries registered",
-      value: formatNumber(beneficiaries.total, "en"),
-      href: "/admin/beneficiaries",
-      show: can(user, "beneficiaries.view"),
-    },
-    {
-      label: "Campaigns active",
-      value: formatNumber(campaigns.filter((c) => c.status === "ACTIVE").length, "en"),
-      href: "/admin/campaigns",
-      show: can(user, "campaigns.manage"),
-    },
-  ].filter((c) => c.show);
-
-  const recentDonations = can(user, "donations.view") ? listDonations(6) : [];
+  const activeProjects = projects.filter((p) => p.status === "ACTIVE");
+  const spendAwaiting = projects.filter((p) => p.spent > 0 && p.verified_spent !== 1);
+  const activeCampaigns = campaigns.filter((c) => c.status === "ACTIVE");
 
   return (
-    <AdminShell user={user} current="/admin" title="Overview" subtitle={`Welcome back, ${user.name.split(" ")[0]}`}>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {cards.map((card) => (
-          <Link
-            key={card.label}
-            href={card.href ?? "#"}
-            className="rounded-xl2 border border-line bg-white p-5 shadow-card transition-shadow hover:shadow-md"
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{card.label}</p>
-            <p className="mt-2 font-display text-2xl tracking-tight text-ink">{card.value}</p>
-          </Link>
-        ))}
+    <AdminShell
+      user={user}
+      current="/admin"
+      title="Overview"
+      subtitle={`${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })} · ${user.name}`}
+    >
+      {/* Primary figures */}
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric
+          label="Confirmed income"
+          value={formatMoney(stats.succeeded, "USD", "en")}
+          basis={`${stats.count_succeeded} donations · pending ${formatMoney(stats.pending, "USD", "en")}`}
+          href={can(user, "donations.view") ? "/admin/donations" : undefined}
+        />
+        <Metric
+          label="Active projects"
+          value={formatNumber(activeProjects.length, "en")}
+          basis={`of ${projects.length} project records`}
+          href="/admin/projects"
+        />
+        <Metric
+          label="Spend awaiting verification"
+          value={formatNumber(spendAwaiting.length, "en")}
+          basis={spendAwaiting.length ? "finance approval required" : "nothing outstanding"}
+          href="/admin/donations"
+          tone={spendAwaiting.length ? "alert" : "default"}
+        />
+        <Metric
+          label="Beneficiaries registered"
+          value={formatNumber(beneficiaries.total, "en")}
+          basis={`${formatNumber(beneficiaries.people_reached, "en")} people in assessed or assisted households`}
+          href={can(user, "beneficiaries.view") ? "/admin/beneficiaries" : undefined}
+        />
       </div>
 
-      <div className="mt-6 grid gap-5 xl:grid-cols-2">
-        {can(user, "donations.view") && (
-          <AdminCard>
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-              <h3 className="text-sm font-semibold text-ink">Recent donations</h3>
-              <Link href="/admin/donations" className="text-xs font-semibold text-brand-700 hover:underline">
-                View all
-              </Link>
-            </div>
-            <ul className="divide-y divide-line">
-              {recentDonations.map((donation) => (
-                <li key={donation.id} className="flex items-center justify-between gap-3 px-5 py-3">
+      {/* Decision queues */}
+      <div className="mt-2 grid gap-2 lg:grid-cols-3">
+        {can(user, "content.update") && (
+          <AdminCard title="Content awaiting approval" action={<Link href="/admin/content" className="text-[11px] font-medium text-brand-700 hover:underline">Review</Link>}>
+            <ul className="divide-y divide-[#E8EAE5]">
+              {pending.slice(0, 4).map((article) => (
+                <li key={article.id} className="flex items-start justify-between gap-3 px-4 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium text-ink">
-                      {donation.donor_name ?? "Anonymous donor"}
-                    </p>
-                    <p className="truncate text-[11px] text-ink-muted">
-                      {donation.project_title_en ?? donation.campaign_title_en ?? "General fund"}
-                    </p>
+                    <p className="truncate text-[12px] font-medium text-ink">{article.title_en}</p>
+                    <p className="text-[10.5px] text-ink-muted">{article.category} · {formatDateShort(article.updated_at, "en")}</p>
                   </div>
-                  <div className="text-end">
-                    <p className="text-[13px] font-semibold tabular-nums">{formatMoney(donation.amount, donation.currency, "en")}</p>
-                    <p className="text-[10px] uppercase tracking-wide text-ink-muted">{donation.status}</p>
-                  </div>
+                  <StatusChip status="pending" label="Pending" />
                 </li>
               ))}
-              {recentDonations.length === 0 && (
-                <li className="px-5 py-10 text-center text-sm text-ink-muted">No donations yet.</li>
+              {pending.length === 0 && (
+                <li className="px-4 py-8 text-center text-[12px] text-ink-muted">Nothing awaiting approval.</li>
               )}
             </ul>
           </AdminCard>
         )}
 
-        {can(user, "audit.view") && (
-          <AdminCard>
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-              <h3 className="text-sm font-semibold text-ink">Recent activity</h3>
-              <Link href="/admin/audit" className="text-xs font-semibold text-brand-700 hover:underline">
-                Audit log
-              </Link>
-            </div>
-            <ul className="divide-y divide-line">
-              {audits.map((entry) => (
-                <li key={entry.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium text-ink">{entry.action}</p>
-                    <p className="truncate text-[11px] text-ink-muted">
-                      {entry.user_email ?? "system"} · {entry.entity}
-                    </p>
-                  </div>
-                  <time className="shrink-0 text-[11px] text-ink-muted">
-                    {new Date(entry.created_at).toLocaleDateString("en-GB")}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          </AdminCard>
-        )}
-      </div>
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        {can(user, "content.update") && (
-          <AdminCard>
-            <div className="border-b border-line px-5 py-3.5">
-              <h3 className="text-sm font-semibold text-ink">Pending content approvals</h3>
-            </div>
-            <ul className="divide-y divide-line">
-              {pending.map((article) => (
-                <li key={article.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <p className="truncate text-[13px] text-ink">{article.title_en}</p>
-                  <Link href="/admin/content" className="text-[11px] font-semibold text-brand-700 hover:underline">
-                    Review
-                  </Link>
-                </li>
-              ))}
-              {pending.length === 0 && <li className="px-5 py-8 text-center text-sm text-ink-muted">Nothing awaiting approval.</li>}
-            </ul>
-          </AdminCard>
-        )}
-
         {can(user, "inquiries.manage") && (
-          <AdminCard>
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-              <h3 className="text-sm font-semibold text-ink">Inquiries</h3>
-              <Link href="/admin/inquiries" className="text-xs font-semibold text-brand-700 hover:underline">
-                Manage
-              </Link>
-            </div>
-            <ul className="divide-y divide-line">
+          <AdminCard title="New inquiries" action={<Link href="/admin/inquiries" className="text-[11px] font-medium text-brand-700 hover:underline">Open</Link>}>
+            <ul className="divide-y divide-[#E8EAE5]">
               {inquiries.map((inquiry) => (
-                <li key={inquiry.id} className="px-5 py-3">
-                  <p className="truncate text-[13px] font-medium text-ink">{inquiry.subject}</p>
-                  <p className="truncate text-[11px] text-ink-muted">
-                    {inquiry.type} · {inquiry.email}
-                  </p>
+                <li key={inquiry.id} className="px-4 py-2.5">
+                  <p className="truncate text-[12px] font-medium text-ink">{inquiry.subject}</p>
+                  <p className="truncate text-[10.5px] text-ink-muted">{inquiry.type} · {inquiry.email}</p>
                 </li>
               ))}
+              {inquiries.length === 0 && (
+                <li className="px-4 py-8 text-center text-[12px] text-ink-muted">No inquiries received.</li>
+              )}
+            </ul>
+          </AdminCard>
+        )}
+
+        {can(user, "campaigns.manage") && (
+          <AdminCard title="Appeal performance" action={<Link href="/admin/campaigns" className="text-[11px] font-medium text-brand-700 hover:underline">Manage</Link>}>
+            <ul className="divide-y divide-[#E8EAE5]">
+              {activeCampaigns.slice(0, 4).map((campaign) => {
+                const funded = percent(campaign.raised, campaign.target);
+                return (
+                  <li key={campaign.id} className="px-4 py-2.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="truncate text-[12px] font-medium text-ink">{campaign.title_en}</p>
+                      <span className="tabular shrink-0 text-[10.5px] text-ink-muted">{funded}%</span>
+                    </div>
+                    <div className="mt-1.5 h-[3px] w-full bg-[#E8EAE5]">
+                      <div className="h-full bg-brand-600" style={{ width: `${funded}%` }} />
+                    </div>
+                    <p className="tabular mt-1 text-[10px] text-ink-muted">
+                      {formatMoney(campaign.raised, "USD", "en")} / {formatMoney(campaign.target, "USD", "en")}
+                    </p>
+                  </li>
+                );
+              })}
+              {activeCampaigns.length === 0 && (
+                <li className="px-4 py-8 text-center text-[12px] text-ink-muted">No open appeals.</li>
+              )}
             </ul>
           </AdminCard>
         )}
       </div>
 
-      {can(user, "campaigns.manage") && (
-        <div className="mt-5">
-          <AdminCard>
-            <div className="border-b border-line px-5 py-3.5">
-              <h3 className="text-sm font-semibold text-ink">Campaign performance</h3>
-            </div>
-            <ul className="divide-y divide-line">
-              {campaigns.slice(0, 6).map((campaign) => (
-                <li key={campaign.id} className="grid gap-2 px-5 py-3 sm:grid-cols-[1fr_180px_auto] sm:items-center">
-                  <p className="truncate text-[13px] font-medium text-ink">{campaign.title_en}</p>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-brand-50">
-                    <div className="h-full rounded-full bg-brand-500" style={{ width: `${percent(campaign.raised, campaign.target)}%` }} />
+      {/* Records */}
+      <div className="mt-2 grid gap-2 xl:grid-cols-[1.4fr_1fr]">
+        {can(user, "donations.view") && (
+          <AdminCard title="Recent donations" action={<Link href="/admin/donations" className="text-[11px] font-medium text-brand-700 hover:underline">All donations</Link>}>
+            <table className="w-full border-collapse text-[12px]">
+              <thead>
+                <tr className="bg-[#F8F9F7]">
+                  {["Reference", "Donor", "Destination", "Amount", "State"].map((h) => (
+                    <th key={h} scope="col" className="border-b border-[#DDE0DA] px-4 py-1.5 text-start text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E8EAE5]">
+                {listDonations(6).map((donation) => (
+                  <tr key={donation.id}>
+                    <td className="px-4 py-2 font-mono text-[10.5px] text-ink-muted">{donation.reference}</td>
+                    <td className="px-4 py-2 text-ink">{donation.donor_name ?? "Anonymous"}</td>
+                    <td className="max-w-[12rem] truncate px-4 py-2 text-ink-muted">
+                      {donation.project_title_en ?? donation.campaign_title_en ?? "General fund"}
+                    </td>
+                    <td className="tabular px-4 py-2 font-medium">{formatMoney(donation.amount, donation.currency, "en")}</td>
+                    <td className="px-4 py-2">
+                      <StatusChip
+                        status={donation.status === "SUCCEEDED" ? "ok" : donation.status === "PENDING" ? "pending" : "failed"}
+                        label={donation.status}
+                      />
+                    </td>
+                  </tr>
+                ))}
+                {listDonations(6).length === 0 && (
+                  <tr><td colSpan={5} className="px-4 py-10 text-center text-ink-muted">No donations recorded.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </AdminCard>
+        )}
+
+        {can(user, "audit.view") && (
+          <AdminCard title="Regression trail" action={<Link href="/admin/audit" className="text-[11px] font-medium text-brand-700 hover:underline">Audit log</Link>}>
+            <ul className="divide-y divide-[#E8EAE5]">
+              {audits.map((entry) => (
+                <li key={entry.id} className="px-4 py-2">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="truncate font-mono text-[11px] text-brand-700">{entry.action}</p>
+                    <time className="tabular shrink-0 text-[10px] text-ink-muted">
+                      {formatDateShort(entry.created_at, "en")}
+                    </time>
                   </div>
-                  <p className="text-[12px] tabular-nums text-ink-muted">
-                    {formatMoney(campaign.raised, "USD", "en")} / {formatMoney(campaign.target, "USD", "en")}
+                  <p className="truncate text-[10.5px] text-ink-muted">
+                    {entry.user_email ?? "system"} · {entry.entity}
                   </p>
                 </li>
               ))}
+              {audits.length === 0 && (
+                <li className="px-4 py-8 text-center text-[12px] text-ink-muted">No audit entries yet.</li>
+              )}
             </ul>
+          </AdminCard>
+        )}
+      </div>
+
+      {/* Programme coverage */}
+      {can(user, "programs.manage") && (
+        <div className="mt-2">
+          <AdminCard title="Programme coverage" description="Published projects per programme, with confirmed income">
+            <table className="w-full border-collapse text-[12px]">
+              <thead>
+                <tr className="bg-[#F8F9F7]">
+                  {["Programme", "Status", "Projects", "Income"].map((h) => (
+                    <th key={h} scope="col" className="border-b border-[#DDE0DA] px-4 py-1.5 text-start text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E8EAE5]">
+                {programs.map((program) => {
+                  const linked = projects.filter((p) => p.program_id === program.id);
+                  const raised = linked.reduce((sum, p) => sum + p.raised, 0);
+                  return (
+                    <tr key={program.id}>
+                      <td className="px-4 py-2">
+                        <Link href="/admin/programs" className="font-medium text-ink hover:text-brand-700 hover:underline">
+                          {program.title_en}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-2">
+                        <StatusChip status={program.status === "ACTIVE" ? "ok" : "neutral"} label={program.status} />
+                      </td>
+                      <td className="tabular px-4 py-2 text-ink-soft">{linked.length}</td>
+                      <td className="tabular px-4 py-2 text-ink-soft">{formatMoney(raised, "USD", "en")}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </AdminCard>
         </div>
       )}

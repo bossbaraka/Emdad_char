@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FormSection, Field, FieldGrid, FormActions, inputClass } from "@/components/admin/form";
 
 export interface ProgramFormValues {
   id?: string;
@@ -48,89 +49,86 @@ export function ProgramForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5 xl:grid-cols-[1fr_320px]">
-      <div className="space-y-5">
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Identity</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="pTitleEn" className="label">Title (English) *</label>
-              <input id="pTitleEn" className="field" value={values.titleEn} onChange={(e) => update("titleEn", e.target.value)} required />
-            </div>
-            <div>
-              <label htmlFor="pTitleAr" className="label">Title (Arabic) *</label>
-              <input id="pTitleAr" className="field" dir="rtl" value={values.titleAr} onChange={(e) => update("titleAr", e.target.value)} required />
-            </div>
-            <div>
-              <label htmlFor="pDescEn" className="label">Description (English)</label>
-              <textarea id="pDescEn" rows={4} className="field resize-y" value={values.descEn} onChange={(e) => update("descEn", e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="pDescAr" className="label">Description (Arabic)</label>
-              <textarea id="pDescAr" rows={4} className="field resize-y" dir="rtl" value={values.descAr} onChange={(e) => update("descAr", e.target.value)} />
-            </div>
-          </div>
-        </div>
+    <form onSubmit={onSubmit} className="grid gap-2 xl:grid-cols-[1fr_17rem]">
+      <div className="space-y-2">
+        <FormSection index="01" title="Identity" description="A programme groups the projects that deliver it.">
+          <FieldGrid>
+            <Field id="pTitleEn" label="Title — English" required>
+              <input id="pTitleEn" className={inputClass} value={values.titleEn} onChange={(e) => update("titleEn", e.target.value)} required />
+            </Field>
+            <Field id="pTitleAr" label="Title — Arabic" required>
+              <input id="pTitleAr" className={inputClass} dir="rtl" value={values.titleAr} onChange={(e) => update("titleAr", e.target.value)} required />
+            </Field>
+            <Field id="pDescEn" label="Description — English">
+              <textarea id="pDescEn" rows={4} className={`${inputClass} resize-y`} value={values.descEn} onChange={(e) => update("descEn", e.target.value)} />
+            </Field>
+            <Field id="pDescAr" label="Description — Arabic">
+              <textarea id="pDescAr" rows={4} className={`${inputClass} resize-y`} dir="rtl" value={values.descAr} onChange={(e) => update("descAr", e.target.value)} />
+            </Field>
+          </FieldGrid>
+        </FormSection>
 
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Objectives</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="pObjEn" className="label">Objectives (English)</label>
-              <textarea id="pObjEn" rows={5} className="field resize-y" value={values.objectivesEn} onChange={(e) => update("objectivesEn", e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="pObjAr" className="label">Objectives (Arabic)</label>
-              <textarea id="pObjAr" rows={5} className="field resize-y" dir="rtl" value={values.objectivesAr} onChange={(e) => update("objectivesAr", e.target.value)} />
-            </div>
-          </div>
-        </div>
+        <FormSection
+          index="02"
+          title="Objectives"
+          description="What this programme commits to change, stated so it can be reported against."
+          footer="Objectives appear verbatim on the programme page. Avoid targets that cannot be measured from project reporting."
+        >
+          <FieldGrid>
+            <Field id="pObjEn" label="Objectives — English">
+              <textarea id="pObjEn" rows={5} className={`${inputClass} resize-y`} value={values.objectivesEn} onChange={(e) => update("objectivesEn", e.target.value)} />
+            </Field>
+            <Field id="pObjAr" label="Objectives — Arabic">
+              <textarea id="pObjAr" rows={5} className={`${inputClass} resize-y`} dir="rtl" value={values.objectivesAr} onChange={(e) => update("objectivesAr", e.target.value)} />
+            </Field>
+          </FieldGrid>
+        </FormSection>
 
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Classification</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="pSector" className="label">Sector</label>
-              <select id="pSector" className="field" value={values.sectorId} onChange={(e) => update("sectorId", e.target.value)}>
-                <option value="">—</option>
+        <FormSection index="03" title="Classification">
+          <FieldGrid>
+            <Field id="pSector" label="Sector">
+              <select id="pSector" className={inputClass} value={values.sectorId} onChange={(e) => update("sectorId", e.target.value)}>
+                <option value="">Unclassified</option>
                 {sectors.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
               </select>
-            </div>
-            <div>
-              <label htmlFor="pStatus" className="label">Status</label>
-              <select id="pStatus" className="field" value={values.status} onChange={(e) => update("status", e.target.value)}>
+            </Field>
+            <Field id="pStatus" label="Lifecycle status">
+              <select id="pStatus" className={inputClass} value={values.status} onChange={(e) => update("status", e.target.value)}>
                 {["DRAFT", "ACTIVE", "COMPLETED", "ARCHIVED"].map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
-            </div>
-          </div>
-        </div>
+            </Field>
+          </FieldGrid>
+        </FormSection>
       </div>
 
-      <aside className="space-y-5">
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          <h3 className="mb-4 text-sm font-semibold text-ink">Publication</h3>
-          <label className="flex items-start gap-2.5 text-sm text-ink-soft">
+      <aside className="space-y-2 self-start xl:sticky xl:top-[4.5rem]">
+        <FormSection index="04" title="Publication">
+          <label className="flex items-start gap-2.5 text-[11.5px] text-ink-soft">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-brand-600"
+              className="mt-0.5 h-3.5 w-3.5 accent-brand-700"
               checked={values.published}
               disabled={!canPublish}
               onChange={(e) => update("published", e.target.checked)}
             />
             <span>
-              Published on public site
-              {!canPublish && <span className="mt-1 block text-[11px] text-ink-muted">Requires projects.publish</span>}
+              Visible on the public site
+              {!canPublish && (
+                <span className="mt-0.5 block text-[10px] leading-relaxed text-ink-muted">
+                  Your role cannot publish this record.
+                </span>
+              )}
             </span>
           </label>
-        </div>
-        <div className="rounded-xl2 border border-line bg-white p-5 shadow-card">
-          {message && (
-            <p className={`mb-3 rounded-lg px-3 py-2 text-xs ${message.kind === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700"}`} role="status">
-              {message.text}
-            </p>
-          )}
-          <button type="submit" className="btn-primary w-full" disabled={saving}>{saving ? "Saving…" : "Save program"}</button>
-          <a href="/admin/programs" className="btn-ghost mt-2 w-full">Cancel</a>
+        </FormSection>
+
+        <div className="border border-[#DDE0DA] bg-white p-4">
+          <FormActions
+            saving={saving}
+            label={initial.id ? "Save changes" : "Create programme"}
+            cancelHref="/admin/programs"
+            message={message}
+          />
         </div>
       </aside>
     </form>
