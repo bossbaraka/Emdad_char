@@ -112,7 +112,7 @@ export function ProgramForm({
           <label className="flex items-start gap-2.5 text-sm text-ink-soft">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-[#2c5947]"
+              className="mt-0.5 h-4 w-4 accent-brand-600"
               checked={values.published}
               disabled={!canPublish}
               onChange={(e) => update("published", e.target.checked)}

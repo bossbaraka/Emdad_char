@@ -7,12 +7,14 @@ import { getOrganization } from "@/modules/organization/service";
 import { listPublishedPrograms } from "@/modules/programs/service";
 import { ArrowRight } from "@/components/icons";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.about.title, description: dict.about.subtitle };
 }
 
-export default function AboutPage({ params }: { params: { locale: string } }) {
+export default async function AboutPage({ params: pendingParams }: { params: Promise<{ locale: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const org = getOrganization();

@@ -1,6 +1,8 @@
 import type { Locale } from "./locales";
 
-export const SUPPORTED_CURRENCIES = ["USD", "EUR", "GBP", "ILS"] as const;
+// The current ledger is single-currency. Add currencies only together with an
+// exchange-rate/ledger design; never sum minor units across currencies.
+export const SUPPORTED_CURRENCIES = ["USD"] as const;
 export type Currency = (typeof SUPPORTED_CURRENCIES)[number];
 
 /** Amounts are stored as integer minor units (e.g. cents) to avoid float drift. */

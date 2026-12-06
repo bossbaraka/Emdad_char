@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/locales";
@@ -18,6 +18,7 @@ export function DonationForm({
   campaigns,
   initialProjectId,
   initialCampaignId,
+  paymentsEnabled,
 }: {
   dict: Dictionary;
   locale: Locale;
@@ -25,6 +26,7 @@ export function DonationForm({
   campaigns: Campaign[];
   initialProjectId?: string;
   initialCampaignId?: string;
+  paymentsEnabled: boolean;
 }) {
   const initialCampaign = campaigns.find((c) => c.id === initialCampaignId);
   const [amount, setAmount] = useState<string>("100");
@@ -38,6 +40,7 @@ export function DonationForm({
   const [consent, setConsent] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const idempotencyKey = useRef<string | null>(null);
 
   const amountMinor = useMemo(() => {
     const parsed = Number.parseFloat(amount.replace(/,/g, ""));
@@ -61,6 +64,10 @@ export function DonationForm({
       return;
     }
 
+    if (!idempotencyKey.current) {
+      idempotencyKey.current = globalThis.crypto?.randomUUID?.() ?? `don_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/donations", {
@@ -76,13 +83,25 @@ export function DonationForm({
           donorEmail: anonymous ? null : email,
           anonymous,
           consent,
+          locale,
+          idempotencyKey: idempotencyKey.current,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message ?? dict.common.somethingWrong);
-      window.location.href = `/${locale}/donate/thank-you?ref=${encodeURIComponent(data.reference)}&id=${encodeURIComponent(
-        data.donationId,
-      )}`;
+      if (!res.ok) {
+        // A definitive rejection is safe to retry with a new idempotency key.
+        idempotencyKey.current = null;
+        throw new Error(data?.error?.message ?? dict.common.somethingWrong);
+      }
+
+      if (data.mode === "stripe" && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+
+      setError(data.message ?? dict.donate.devModeBody);
+      setSubmitting(false);
+      idempotencyKey.current = null;
     } catch (e) {
       setError(e instanceof Error ? e.message : dict.common.somethingWrong);
       setSubmitting(false);
@@ -111,7 +130,7 @@ export function DonationForm({
                   setDesignation("GENERAL");
                   setProjectId("");
                 }}
-                className="mt-0.5 h-4 w-4 accent-[#2c5947]"
+                className="mt-0.5 h-4 w-4 accent-brand-600"
               />
               <span>
                 <span className="block text-sm font-medium text-ink">{dict.donate.generalFund}</span>
@@ -130,7 +149,7 @@ export function DonationForm({
                 value="PROJECT"
                 checked={designation === "PROJECT"}
                 onChange={() => setDesignation("PROJECT")}
-                className="mt-0.5 h-4 w-4 accent-[#2c5947]"
+                className="mt-0.5 h-4 w-4 accent-brand-600"
               />
               <span className="flex-1">
                 <span className="block text-sm font-medium text-ink">{dict.donate.projectSpecific}</span>
@@ -277,7 +296,7 @@ export function DonationForm({
                 type="checkbox"
                 checked={anonymous}
                 onChange={(e) => setAnonymous(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#2c5947]"
+                className="mt-0.5 h-4 w-4 accent-brand-600"
               />
               {dict.donate.anonymous}
             </label>
@@ -286,7 +305,7 @@ export function DonationForm({
                 type="checkbox"
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#2c5947]"
+                className="mt-0.5 h-4 w-4 accent-brand-600"
               />
               {dict.donate.consent}
             </label>
@@ -325,7 +344,7 @@ export function DonationForm({
           )}
 
           <button type="submit" className="btn-primary mt-5 w-full" disabled={submitting}>
-            {submitting ? dict.common.loading : dict.donate.submit}
+            {submitting ? dict.common.loading : paymentsEnabled ? dict.donate.submit : dict.donate.devModeTitle}
           </button>
           <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">{dict.donate.taxNote}</p>
         </div>

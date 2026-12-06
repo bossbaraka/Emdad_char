@@ -7,8 +7,8 @@ import { listAllPrograms } from "@/modules/programs/service";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminProgramsPage() {
-  const user = requireUser();
+export default async function AdminProgramsPage() {
+  const user = await requireUser();
   if (!can(user, "programs.manage")) return <Denied />;
   const programs = listAllPrograms();
 
@@ -27,7 +27,7 @@ export default function AdminProgramsPage() {
           headers={["Title", "Sector", "Status", "Projects", "Published", "Created", ""]}
         >
           {programs.map((program) => (
-            <tr key={program.id} className="hover:bg-[#faf9f6]">
+            <tr key={program.id} className="hover:bg-linen">
               <td className="px-4 py-3">
                 <a href={`/admin/programs/${program.id}`} className="font-medium text-ink hover:text-brand-700 hover:underline">{program.title_en}</a>
                 <p className="text-[11px] text-ink-muted">{program.title_ar}</p>

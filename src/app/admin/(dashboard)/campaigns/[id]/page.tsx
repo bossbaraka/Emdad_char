@@ -8,8 +8,9 @@ import { listAllProjects } from "@/modules/projects/service";
 
 export const dynamic = "force-dynamic";
 
-export default function EditCampaignPage({ params }: { params: { id: string } }) {
-  const user = requireUser();
+export default async function EditCampaignPage({ params: pendingParams }: { params: Promise<{ id: string }> }) {
+  const params = await pendingParams;
+  const user = await requireUser();
   if (!can(user, "campaigns.manage")) return <Denied />;
   const campaign = getCampaignById(params.id);
   if (!campaign) notFound();

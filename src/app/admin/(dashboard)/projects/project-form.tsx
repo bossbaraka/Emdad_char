@@ -130,12 +130,12 @@ export function ProjectForm({
               <input id="budget" type="number" min={0} className="field" value={values.budget} onChange={(e) => update("budget", Number(e.target.value))} />
             </div>
             <div>
-              <label htmlFor="spent" className="label">Spent (verified by finance)</label>
+              <label htmlFor="spent" className="label">Reported spend (minor units)</label>
               <input id="spent" type="number" min={0} className="field" value={values.spent} onChange={(e) => update("spent", Number(e.target.value))} />
             </div>
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
-            Raised amounts are computed from confirmed donations and cannot be edited here.
+            Raised amounts are computed from confirmed donations and cannot be edited here. Changing reported spend clears finance verification until it is reviewed again.
           </p>
         </div>
       </div>
@@ -146,7 +146,7 @@ export function ProjectForm({
           <label className="flex items-start gap-2.5 text-sm text-ink-soft">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-[#2c5947]"
+              className="mt-0.5 h-4 w-4 accent-brand-600"
               checked={values.published}
               disabled={!canPublish}
               onChange={(e) => update("published", e.target.checked)}

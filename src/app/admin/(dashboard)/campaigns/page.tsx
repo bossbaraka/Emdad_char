@@ -7,8 +7,8 @@ import { listAllCampaigns } from "@/modules/campaigns/service";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminCampaignsPage() {
-  const user = requireUser();
+export default async function AdminCampaignsPage() {
+  const user = await requireUser();
   if (!can(user, "campaigns.manage")) return <Denied />;
   const campaigns = listAllCampaigns();
 
@@ -27,7 +27,7 @@ export default function AdminCampaignsPage() {
           headers={["Title", "Linked project", "Status", "Raised", "Target", "%", "Deadline", ""]}
         >
           {campaigns.map((campaign) => (
-            <tr key={campaign.id} className="hover:bg-[#faf9f6]">
+            <tr key={campaign.id} className="hover:bg-linen">
               <td className="px-4 py-3">
                 <a href={`/admin/campaigns/${campaign.id}`} className="font-medium text-ink hover:text-brand-700 hover:underline">{campaign.title_en}</a>
                 <p className="text-[11px] text-ink-muted">{campaign.title_ar}</p>

@@ -6,8 +6,8 @@ import { listRecentWebhookEvents } from "@/modules/payments/webhook";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminAuditPage() {
-  const user = requireUser();
+export default async function AdminAuditPage() {
+  const user = await requireUser();
   if (!can(user, "audit.view")) return <Denied />;
   const entries = listAudit(200);
   const webhooks = listRecentWebhookEvents(10);
@@ -21,7 +21,7 @@ export default function AdminAuditPage() {
           headers={["When", "Actor", "Action", "Entity", "Entity ID", "Details"]}
         >
           {entries.map((entry) => (
-            <tr key={entry.id} className="align-top hover:bg-[#faf9f6]">
+            <tr key={entry.id} className="align-top hover:bg-linen">
               <td className="whitespace-nowrap px-4 py-3 text-[11px] text-ink-muted">
                 {new Date(entry.created_at).toLocaleString("en-GB")}
               </td>

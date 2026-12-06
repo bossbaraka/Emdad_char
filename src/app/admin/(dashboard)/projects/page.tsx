@@ -8,8 +8,8 @@ import { formatMoney } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminProjectsPage() {
-  const user = requireUser();
+export default async function AdminProjectsPage() {
+  const user = await requireUser();
   if (!can(user, "projects.update")) return <Denied />;
   const projects = listAllProjects();
 
@@ -32,7 +32,7 @@ export default function AdminProjectsPage() {
           headers={["Title", "Sector", "Status", "Progress", "Raised", "Budget", "Published", ""]}
         >
           {projects.map((project) => (
-            <tr key={project.id} className="hover:bg-[#faf9f6]">
+            <tr key={project.id} className="hover:bg-linen">
               <td className="px-4 py-3">
                 <Link href={`/admin/projects/${project.id}`} className="font-medium text-ink hover:text-brand-700 hover:underline">
                   {project.title_en}

@@ -12,7 +12,7 @@ export function SignOutButton() {
         await fetch("/api/auth/logout", { method: "POST" });
         window.location.href = "/admin/login";
       }}
-      className="rounded-lg border border-line px-2.5 py-1.5 text-[11px] font-medium text-ink-soft hover:bg-[#f6f4ef]"
+      className="rounded-lg border border-line px-2.5 py-1.5 text-[11px] font-medium text-ink-soft hover:bg-linen"
       disabled={loading}
     >
       {loading ? "…" : "Sign out"}

@@ -8,8 +8,8 @@ import { recordAudit } from "@/modules/audit/service";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminBeneficiariesPage() {
-  const user = requireUser();
+export default async function AdminBeneficiariesPage() {
+  const user = await requireUser();
   if (!can(user, "beneficiaries.view")) return <Denied />;
 
   // Access to identifiable beneficiary records is itself an auditable event.
@@ -35,7 +35,7 @@ export default function AdminBeneficiariesPage() {
           headers={["Name", "National ID", "Phone", "Family size", "Project", "Status", "Internal notes", "Registered"]}
         >
           {rows.map((row) => (
-            <tr key={row.id} className="hover:bg-[#faf9f6]">
+            <tr key={row.id} className="hover:bg-linen">
               <td className="px-4 py-3 font-medium text-ink">{row.full_name}</td>
               <td className="px-4 py-3 font-mono text-[11px] text-ink-muted">{row.national_id}</td>
               <td className="px-4 py-3 text-ink-muted" dir="ltr">{row.phone}</td>

@@ -20,7 +20,7 @@ export function Section({
     cream: "bg-cream",
     white: "bg-white",
     brand: "bg-brand-800 text-white",
-    sand: "bg-[#f2ede3]",
+    sand: "bg-linen",
   } as const;
   return (
     <section id={id} className={cn("py-16 sm:py-20 lg:py-24", tones[tone], className)}>
@@ -74,7 +74,7 @@ export function Pill({
     success: "bg-emerald-100 text-emerald-800",
     warning: "bg-amber-100 text-amber-800",
     danger: "bg-rose-100 text-rose-800",
-    info: "bg-sky-100 text-sky-800",
+    info: "bg-sky-100 text-brand-800",
     brand: "bg-brand-50 text-brand-700",
   } as const;
   return <span className={cn("pill", tones[tone])}>{children}</span>;

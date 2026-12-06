@@ -42,7 +42,7 @@ export function ProjectCard({
 }) {
   const raised = percent(project.raised, project.budget);
   return (
-    <article className="card group flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
+    <article className="card hover-lift group flex flex-col overflow-hidden">
       <Link href={`/${locale}/projects/${project.slug}`} className="block aspect-[16/10] overflow-hidden bg-brand-50">
         {project.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -96,11 +96,16 @@ export function CampaignCard({
   const days = daysLeft(campaign.deadline);
   const active = campaign.status === "ACTIVE";
   return (
-    <article className="card flex flex-col overflow-hidden">
+    <article className="card hover-lift group flex flex-col overflow-hidden">
       <div className="relative aspect-[16/9] overflow-hidden bg-brand-100">
         {campaign.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={campaign.image_url} alt={pick(campaign, "title", locale)} className="h-full w-full object-cover" loading="lazy" />
+          <img
+            src={campaign.image_url}
+            alt={pick(campaign, "title", locale)}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            loading="lazy"
+          />
         ) : (
           <div className="grid h-full w-full place-items-center bg-gradient-to-br from-brand-700 to-brand-500">
             <span className="font-display text-2xl text-white/90">{dict.campaigns.general}</span>
@@ -155,7 +160,7 @@ export function ArticleCard({ article, locale, dict }: { article: ArticleRow; lo
             loading="lazy"
           />
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-[#e9e3d6] to-[#dcd4c3]" />
+          <div className="h-full w-full bg-gradient-to-br from-sky-200 to-line" />
         )}
       </Link>
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-600">
@@ -177,7 +182,7 @@ export function ArticleCard({ article, locale, dict }: { article: ArticleRow; lo
 
 export function ProgramCard({ program, locale, dict }: { program: ProgramWithCount; locale: Locale; dict: Dictionary }) {
   return (
-    <article className="card flex flex-col p-6">
+    <article className="card hover-lift flex flex-col p-6">
       <p className="eyebrow mb-3">{program.sector_name_en ? pick(program, "sector_name", locale) : dict.programs.sector}</p>
       <h3 className="h3 mb-2">
         <Link href={`/${locale}/programs/${program.slug}`} className="hover:text-brand-700">

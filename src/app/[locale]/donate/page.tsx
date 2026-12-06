@@ -10,22 +10,26 @@ import { stripeConfigured } from "@/modules/payments/stripe";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.donate.title, description: dict.donate.subtitle, robots: { index: true } };
 }
 
-export default function DonatePage({
-  params,
-  searchParams,
+export default async function DonatePage({
+  params: pendingParams,
+  searchParams: pendingSearchParams,
 }: {
-  params: { locale: string };
-  searchParams: { project?: string; campaign?: string };
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ project?: string; campaign?: string }>;
 }) {
+  const params = await pendingParams;
+  const searchParams = await pendingSearchParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const projects = listProjectsForSelect();
   const campaigns = listCampaignsForSelect();
+  const paymentsEnabled = stripeConfigured();
 
   return (
     <>
@@ -35,13 +39,12 @@ export default function DonatePage({
           <h1 className="h1">{dict.donate.title}</h1>
           <p className="lede mt-4 max-w-2xl">{dict.donate.subtitle}</p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <Pill tone="success">
-              <span className="me-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              Stripe Checkout
+            <Pill tone={paymentsEnabled ? "success" : "warning"}>
+              <span className={`me-1.5 inline-block h-1.5 w-1.5 rounded-full ${paymentsEnabled ? "bg-emerald-600" : "bg-amber-500"}`} />
+              {paymentsEnabled ? "Stripe Checkout" : dict.donate.devModeTitle}
             </Pill>
-            <Pill tone="brand">SSL encrypted</Pill>
-            <Pill tone="neutral">PCI-DSS via provider</Pill>
-            {!stripeConfigured() && <Pill tone="warning">{dict.donate.devModeTitle}</Pill>}
+            {paymentsEnabled && <Pill tone="brand">SSL encrypted</Pill>}
+            {paymentsEnabled && <Pill tone="neutral">PCI-DSS via provider</Pill>}
           </div>
         </div>
       </header>
@@ -54,6 +57,7 @@ export default function DonatePage({
           campaigns={campaigns}
           initialProjectId={searchParams.project}
           initialCampaignId={searchParams.campaign}
+          paymentsEnabled={paymentsEnabled}
         />
       </Section>
 
@@ -75,10 +79,12 @@ export default function DonatePage({
               {dict.donate.taxNote}
             </p>
           </div>
-          <div className="rounded-xl2 border border-line bg-cream p-5">
-            <p className="text-sm font-semibold text-ink">{dict.donate.devModeTitle}</p>
-            <p className="mt-2 text-xs leading-relaxed text-ink-muted">{dict.donate.devModeBody}</p>
-          </div>
+          {!paymentsEnabled && (
+            <div className="rounded-xl2 border border-amber-200 bg-amber-50 p-5">
+              <p className="text-sm font-semibold text-amber-900">{dict.donate.devModeTitle}</p>
+              <p className="mt-2 text-xs leading-relaxed text-amber-800">{dict.donate.devModeBody}</p>
+            </div>
+          )}
         </div>
       </Section>
     </>

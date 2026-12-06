@@ -4,6 +4,7 @@ import type { SessionUser } from "@/lib/types";
 import { can } from "@/modules/identity/service";
 import type { PermissionKey } from "@/modules/identity/permissions";
 import { SignOutButton } from "./sign-out";
+import { LogoMark } from "@/components/logo";
 
 export const NAV: Array<{ href: string; labelEn: string; labelAr: string; permission?: PermissionKey }> = [
   { href: "/admin", labelEn: "Overview", labelAr: "نظرة عامة" },
@@ -40,14 +41,14 @@ export function AdminShell({
   const visible = NAV.filter((item) => !item.permission || can(user, item.permission));
 
   return (
-    <div className="min-h-screen bg-[#f6f4ef]">
+    <div className="min-h-screen bg-cream">
       <div className="flex">
         {/* Sidebar */}
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-line bg-white lg:flex">
           <div className="flex h-16 items-center gap-2.5 border-b border-line px-5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-700 text-sm font-bold text-white">إ</span>
+            <LogoMark size="sm" />
             <div className="leading-tight">
-              <p className="text-xs font-bold text-ink">Emdad Admin</p>
+              <p className="text-xs font-bold text-brand-700">Emdad Admin</p>
               <p className="text-[10px] text-ink-muted">لوحة الإدارة</p>
             </div>
           </div>
@@ -63,7 +64,7 @@ export function AdminShell({
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors",
-                        active ? "bg-brand-50 text-brand-800" : "text-ink-soft hover:bg-[#f6f4ef]",
+                        active ? "bg-brand-50 text-brand-800" : "text-ink-soft hover:bg-linen",
                       )}
                     >
                       <span>{item.labelEn}</span>
@@ -76,7 +77,7 @@ export function AdminShell({
           </nav>
 
           <div className="border-t border-line p-3">
-            <Link href="/ar" className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-ink-muted hover:bg-[#f6f4ef]">
+            <Link href="/ar" className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-ink-muted hover:bg-linen">
               ← View public site
             </Link>
           </div>
@@ -86,7 +87,7 @@ export function AdminShell({
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-white/95 px-5 backdrop-blur sm:px-8">
             <div className="flex items-center gap-3 lg:hidden">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-700 text-sm font-bold text-white">إ</span>
+              <LogoMark size="sm" />
             </div>
             <div className="hidden min-w-0 items-center gap-3 lg:flex">
               <h1 className="truncate text-sm font-semibold text-ink">{title}</h1>
@@ -111,7 +112,7 @@ export function AdminShell({
                     href={item.href}
                     className={cn(
                       "whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium",
-                      active ? "bg-brand-600 text-white" : "bg-[#f6f4ef] text-ink-soft",
+                      active ? "bg-brand-600 text-white" : "bg-linen text-ink-soft",
                     )}
                   >
                     {item.labelEn}
@@ -158,7 +159,7 @@ export function DataTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-[13px]">
-        <thead className="bg-[#f8f6f1] text-[11px] uppercase tracking-wide text-ink-muted">
+        <thead className="bg-linen text-[11px] uppercase tracking-wide text-ink-muted">
           <tr>
             {headers.map((header) => (
               <th key={header} scope="col" className="whitespace-nowrap px-4 py-2.5 text-start font-semibold">
@@ -175,7 +176,7 @@ export function DataTable({
 
 export function Denied() {
   return (
-    <div className="grid min-h-screen place-items-center bg-[#f6f4ef] px-6">
+    <div className="grid min-h-screen place-items-center bg-linen px-6">
       <div className="max-w-sm text-center">
         <p className="font-display text-2xl text-ink">403</p>
         <p className="mt-2 text-sm text-ink-muted">

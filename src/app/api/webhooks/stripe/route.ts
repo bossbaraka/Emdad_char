@@ -1,9 +1,7 @@
 import { verifyWebhookSignature } from "@/modules/payments/signature";
 import { claimWebhookEvent, markWebhookProcessed } from "@/modules/payments/webhook";
 import { applyPaymentFailed, applyPaymentRefunded, applyPaymentSucceeded } from "@/modules/payments/service";
-import { getDonationById } from "@/modules/donations/service";
-import { donationReceipt } from "@/modules/notifications/service";
-import { formatMoney } from "@/lib/money";
+import { deliverDonationReceipt } from "@/modules/donations/receipts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,20 +12,32 @@ interface StripeEventShape {
   data: { object: Record<string, any> };
 }
 
-/**
- * The only path that can move money in our records.
- *
- * Order of operations is deliberate:
- *  1. verify the signature over the raw body (before parsing anything)
- *  2. claim the event ID against a UNIQUE constraint (duplicate deliveries are no-ops)
- *  3. re-read amounts from the provider payload, never from the browser
- *  4. mark processed, or leave unprocessed so the provider retries
- */
+function isStripeEvent(value: unknown): value is StripeEventShape {
+  if (!value || typeof value !== "object") return false;
+  const event = value as Record<string, any>;
+  return (
+    typeof event.id === "string" &&
+    event.id.length > 0 &&
+    typeof event.type === "string" &&
+    event.type.length > 0 &&
+    !!event.data &&
+    typeof event.data === "object" &&
+    !!event.data.object &&
+    typeof event.data.object === "object"
+  );
+}
+
+/** The only path that confirms money in local records. */
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret) {
     console.error("[stripe] STRIPE_WEBHOOK_SECRET not configured; refusing event");
     return Response.json({ error: "Webhook not configured" }, { status: 503 });
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > 1_000_000) {
+    return Response.json({ error: "Payload too large" }, { status: 413 });
   }
 
   const rawBody = await request.text();
@@ -37,16 +47,17 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid signature", reason: verification.reason }, { status: 400 });
   }
 
-  let event: StripeEventShape;
+  let parsed: unknown;
   try {
-    event = JSON.parse(rawBody) as StripeEventShape;
+    parsed = JSON.parse(rawBody);
   } catch {
     return Response.json({ error: "Malformed payload" }, { status: 400 });
   }
+  if (!isStripeEvent(parsed)) return Response.json({ error: "Malformed event" }, { status: 400 });
+  const event = parsed;
 
   const claim = claimWebhookEvent(event.id, event.type, rawBody);
   if (!claim.claimed) {
-    // Already processed (or in progress). Acknowledge so the provider stops retrying.
     return Response.json({ received: true, duplicate: true });
   }
 
@@ -60,16 +71,9 @@ export async function POST(request: Request) {
           currency: intent.currency,
           metadata: intent.metadata ?? {},
         });
-        if (result.updated && result.donationId) {
-          const donation = getDonationById(result.donationId);
-          if (donation?.donor_email) {
-            await donationReceipt(
-              donation.donor_email,
-              donation.reference,
-              formatMoney(donation.amount, donation.currency, "en"),
-            );
-          }
-        }
+        // Receipts are best-effort and tracked separately from payment state:
+        // a failure is recorded for follow-up, never rolled back into the money.
+        if (result.donationId) await deliverDonationReceipt(result.donationId);
         break;
       }
       case "payment_intent.payment_failed": {
@@ -78,7 +82,40 @@ export async function POST(request: Request) {
           paymentIntentId: intent.id,
           amount: intent.amount,
           currency: intent.currency,
+          metadata: intent.metadata ?? {},
         });
+        break;
+      }
+      case "checkout.session.completed": {
+        const session = event.data.object;
+        const intentId =
+          typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+        if (session.payment_status === "paid" && intentId) {
+          const result = applyPaymentSucceeded({
+            paymentIntentId: intentId,
+            amount: session.amount_total,
+            currency: session.currency,
+            metadata: session.metadata ?? {},
+          });
+          // Also acts as the retry path when the earlier payment_intent event
+          // confirmed the money but the receipt could not be delivered.
+          if (result.donationId) await deliverDonationReceipt(result.donationId);
+        }
+        break;
+      }
+      case "checkout.session.async_payment_failed":
+      case "checkout.session.expired": {
+        const session = event.data.object;
+        const intentId =
+          typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+        if (intentId) {
+          applyPaymentFailed({
+            paymentIntentId: intentId,
+            amount: session.amount_total,
+            currency: session.currency,
+            metadata: session.metadata ?? {},
+          });
+        }
         break;
       }
       case "charge.refunded": {
@@ -91,6 +128,7 @@ export async function POST(request: Request) {
             amount: charge.amount_refunded,
             currency: charge.currency,
             full: charge.refunded === true,
+            stripeEventId: event.id,
           });
         }
         break;
@@ -102,7 +140,6 @@ export async function POST(request: Request) {
     markWebhookProcessed(event.id);
     return Response.json({ received: true });
   } catch (error) {
-    // Deliberately leave the event unprocessed so the provider retries it.
     console.error("[stripe] webhook processing error", error);
     return Response.json({ error: "Processing error" }, { status: 500 });
   }

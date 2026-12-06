@@ -6,6 +6,7 @@ export const PERMISSIONS = [
   { key: "projects.create", labelEn: "Create projects", labelAr: "إنشاء مشاريع" },
   { key: "projects.update", labelEn: "Update projects", labelAr: "تعديل المشاريع" },
   { key: "projects.publish", labelEn: "Publish projects", labelAr: "نشر المشاريع" },
+  { key: "projects.verify_spend", labelEn: "Verify project spend", labelAr: "اعتماد إنفاق المشاريع" },
   { key: "programs.manage", labelEn: "Manage programs", labelAr: "إدارة البرامج" },
   { key: "campaigns.manage", labelEn: "Manage campaigns", labelAr: "إدارة الحملات" },
   { key: "donations.view", labelEn: "View donations", labelAr: "عرض التبرعات" },
@@ -49,7 +50,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<RoleName, PermissionKey[]> = {
     "projects.create", "projects.update", "projects.publish", "programs.manage",
     "beneficiaries.view", "beneficiaries.update", "reports.manage",
   ],
-  FINANCE_MANAGER: ["donations.view", "donations.refund", "reports.manage", "audit.view"],
+  FINANCE_MANAGER: ["donations.view", "donations.refund", "projects.verify_spend", "reports.manage", "audit.view"],
   MEDIA_MANAGER: ["media.manage", "content.create", "content.update", "partners.manage"],
   CONTENT_EDITOR: ["content.create", "content.update"],
 };

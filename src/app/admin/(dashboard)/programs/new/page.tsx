@@ -6,8 +6,8 @@ import { listSectors } from "@/modules/organization/service";
 
 export const dynamic = "force-dynamic";
 
-export default function NewProgramPage() {
-  const user = requireUser();
+export default async function NewProgramPage() {
+  const user = await requireUser();
   if (!can(user, "programs.manage")) return <Denied />;
 
   return (

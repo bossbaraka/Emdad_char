@@ -3,7 +3,9 @@ import { can } from "@/modules/identity/service";
 import { AdminShell, AdminCard, DataTable, Denied } from "@/components/admin/shell";
 import { Pill } from "@/components/ui";
 import { formatDate, formatMoney } from "@/lib/money";
-import { listDonations, donationStats } from "@/modules/donations/service";
+import { listDonations, donationStats, type DonationWithMeta } from "@/modules/donations/service";
+import { listAllProjects } from "@/modules/projects/service";
+import { SpendVerification } from "@/components/admin/spend-verification";
 
 export const dynamic = "force-dynamic";
 
@@ -11,14 +13,35 @@ type Tone = "success" | "warning" | "danger" | "neutral" | "info" | "brand";
 const statusTone = (status: string): Tone =>
   status === "SUCCEEDED" ? "success" : status === "PENDING" ? "warning" : status === "FAILED" ? "danger" : "neutral";
 
-export default function AdminDonationsPage({ searchParams }: { searchParams: { status?: string } }) {
-  const user = requireUser();
+/** Receipt delivery is tracked separately from payment state, so show both. */
+function ReceiptCell({ donation }: { donation: DonationWithMeta }) {
+  if (donation.receipt_sent === 1) {
+    return <span title={donation.receipt_sent_at ?? undefined}>{donation.receipt_sent_at ? formatDate(donation.receipt_sent_at, "en") : "Sent"}</span>;
+  }
+  if (!donation.donor_email) return <span className="text-ink-muted">No address</span>;
+  if (donation.status !== "SUCCEEDED" && donation.status !== "PARTIALLY_REFUNDED") return <span>—</span>;
+  if (donation.receipt_attempted_at) return <span className="font-medium text-rose-700">Failed — retry</span>;
+  return <span className="text-amber-700">Queued</span>;
+}
+
+export default async function AdminDonationsPage({ searchParams: pendingSearchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await pendingSearchParams;
+  const user = await requireUser();
   if (!can(user, "donations.view")) return <Denied />;
 
   const all = listDonations(300);
   const status = searchParams.status;
   const donations = status && status !== "all" ? all.filter((d) => d.status === status) : all;
   const stats = donationStats();
+  const spendProjects = can(user, "projects.verify_spend")
+    ? listAllProjects().map((project) => ({
+        id: project.id,
+        title_en: project.title_en,
+        title_ar: project.title_ar,
+        spent: project.spent,
+        verified_spent: project.verified_spent,
+      }))
+    : [];
 
   return (
     <AdminShell user={user} current="/admin/donations" title="Donations" subtitle="Donor contributions — distinct from payment transactions">
@@ -39,6 +62,8 @@ export default function AdminDonationsPage({ searchParams }: { searchParams: { s
         </div>
       </div>
 
+      {spendProjects.length > 0 && <SpendVerification projects={spendProjects} />}
+
       <div className="mb-4 flex flex-wrap gap-1.5">
         {["all", "SUCCEEDED", "PENDING", "FAILED", "REFUNDED"].map((option) => (
           <a
@@ -55,10 +80,10 @@ export default function AdminDonationsPage({ searchParams }: { searchParams: { s
         <DataTable
           isEmpty={donations.length === 0}
           empty="No donations recorded yet."
-          headers={["Reference", "Donor", "Amount", "Destination", "Donation", "Payment", "Created"]}
+          headers={["Reference", "Donor", "Amount", "Destination", "Donation", "Payment", "Receipt", "Created"]}
         >
           {donations.map((donation) => (
-            <tr key={donation.id} className="hover:bg-[#faf9f6]">
+            <tr key={donation.id} className="hover:bg-linen">
               <td className="px-4 py-3 font-mono text-[11px] text-ink-muted">{donation.reference}</td>
               <td className="px-4 py-3">
                 <p className="font-medium text-ink">{donation.donor_name ?? "Anonymous"}</p>
@@ -68,6 +93,9 @@ export default function AdminDonationsPage({ searchParams }: { searchParams: { s
               <td className="px-4 py-3 text-ink-muted">{donation.project_title_en ?? donation.campaign_title_en ?? "General fund"}</td>
               <td className="px-4 py-3"><Pill tone={statusTone(donation.status)}>{donation.status}</Pill></td>
               <td className="px-4 py-3 text-[11px] text-ink-muted">{donation.payment_status ?? "—"}</td>
+              <td className="px-4 py-3 text-[11px] text-ink-muted">
+                <ReceiptCell donation={donation} />
+              </td>
               <td className="px-4 py-3 text-[11px] text-ink-muted">{formatDate(donation.created_at, "en")}</td>
             </tr>
           ))}

@@ -4,15 +4,26 @@ import { getDictionary } from "@/lib/i18n";
 import { Section, EmptyState } from "@/components/ui";
 import { ProgramCard } from "@/components/cards";
 import { listPublishedPrograms } from "@/modules/programs/service";
+import { Reveal } from "@/components/motion";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({
+  params: pendingParams,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.programs.title, description: dict.programs.subtitle };
 }
 
-export default function ProgramsPage({ params }: { params: { locale: string } }) {
+export default async function ProgramsPage({
+  params: pendingParams,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const programs = listPublishedPrograms();
@@ -31,8 +42,10 @@ export default function ProgramsPage({ params }: { params: { locale: string } })
           <EmptyState>{dict.common.noResults}</EmptyState>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {programs.map((program) => (
-              <ProgramCard key={program.id} program={program} locale={locale} dict={dict} />
+            {programs.map((program, i) => (
+              <Reveal key={program.id} delay={Math.min(i, 6) * 70}>
+                <ProgramCard program={program} locale={locale} dict={dict} />
+              </Reveal>
             ))}
           </div>
         )}

@@ -7,8 +7,8 @@ import { listProgramsForSelect } from "@/modules/programs/service";
 
 export const dynamic = "force-dynamic";
 
-export default function NewProjectPage() {
-  const user = requireUser();
+export default async function NewProjectPage() {
+  const user = await requireUser();
   if (!can(user, "projects.create")) return <Denied />;
 
   return (

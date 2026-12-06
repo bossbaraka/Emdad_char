@@ -12,14 +12,16 @@ import { getProjectById } from "@/modules/projects/service";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string; slug: string } }): Metadata {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const campaign = getCampaignBySlug(params.slug);
   if (!campaign) return {};
   return { title: pick(campaign, "title", locale), description: pick(campaign, "desc", locale).slice(0, 160) };
 }
 
-export default function CampaignDetailPage({ params }: { params: { locale: string; slug: string } }) {
+export default async function CampaignDetailPage({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }) {
+  const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const campaign = getCampaignBySlug(params.slug);

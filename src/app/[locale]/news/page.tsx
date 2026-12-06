@@ -4,22 +4,33 @@ import { isLocale } from "@/lib/locales";
 import { getDictionary } from "@/lib/i18n";
 import { Section, EmptyState } from "@/components/ui";
 import { ArticleCard } from "@/components/cards";
-import { listPublishedArticles, listCategories } from "@/modules/content/service";
+import {
+  listPublishedArticles,
+  listCategories,
+} from "@/modules/content/service";
+import { Reveal } from "@/components/motion";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({
+  params: pendingParams,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const params = await pendingParams;
   const dict = getDictionary(isLocale(params.locale) ? params.locale : "ar");
   return { title: dict.news.title, description: dict.news.subtitle };
 }
 
-export default function NewsPage({
-  params,
-  searchParams,
+export default async function NewsPage({
+  params: pendingParams,
+  searchParams: pendingSearchParams,
 }: {
-  params: { locale: string };
-  searchParams: { category?: string };
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ category?: string }>;
 }) {
+  const params = await pendingParams;
+  const searchParams = await pendingSearchParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const categories = listCategories();
@@ -37,7 +48,9 @@ export default function NewsPage({
       </header>
       <Section>
         <div className="mb-10 flex flex-wrap items-center gap-2">
-          <span className="me-1 text-xs font-semibold text-ink-muted">{dict.news.categories}:</span>
+          <span className="me-1 text-xs font-semibold text-ink-muted">
+            {dict.news.categories}:
+          </span>
           <Link
             href={`/${locale}/news`}
             className={`pill ${active === "all" ? "bg-brand-600 text-white" : "bg-line/70 text-ink-soft hover:bg-line"}`}
@@ -58,8 +71,10 @@ export default function NewsPage({
           <EmptyState>{dict.common.noResults}</EmptyState>
         ) : (
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <ArticleCard key={article.id} article={article} locale={locale} dict={dict} />
+            {articles.map((article, i) => (
+              <Reveal key={article.id} delay={Math.min(i, 6) * 70}>
+                <ArticleCard article={article} locale={locale} dict={dict} />
+              </Reveal>
             ))}
           </div>
         )}

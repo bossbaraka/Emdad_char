@@ -8,6 +8,23 @@ const SCHEMA_PATH = path.join(process.cwd(), "db", "schema.sql");
 type Global = typeof globalThis & { __emdadDb?: Database.Database };
 const g = globalThis as Global;
 
+/** Additive migrations for databases created before payment integrity hardening. */
+function ensureDonationColumns(database: Database.Database) {
+  const columns = database.prepare("PRAGMA table_info(donations)").all() as Array<{ name: string }>;
+  const names = new Set(columns.map((column) => column.name));
+  const additions: Array<[string, string]> = [
+    ["checkout_session_id", "TEXT"],
+    ["idempotency_key", "TEXT"],
+    ["refunded_amount", "INTEGER NOT NULL DEFAULT 0"],
+    ["receipt_attempted_at", "TEXT"],
+    ["receipt_sent_at", "TEXT"],
+  ];
+  for (const [name, definition] of additions) {
+    if (!names.has(name)) database.exec(`ALTER TABLE donations ADD COLUMN ${name} ${definition}`);
+  }
+  database.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_donations_idempotency ON donations(idempotency_key)");
+}
+
 function open(): Database.Database {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const database = new Database(DB_PATH);
@@ -15,6 +32,7 @@ function open(): Database.Database {
   database.pragma("foreign_keys = ON");
   const schema = fs.readFileSync(SCHEMA_PATH, "utf8");
   database.exec(schema);
+  ensureDonationColumns(database);
   return database;
 }
 

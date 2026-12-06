@@ -14,6 +14,7 @@ describe("donation creation", () => {
       amount: 5000,
       currency: "USD",
       type: "GENERAL",
+      locale: "en",
       projectId: null,
       campaignId: null,
       donorName: "Test",
@@ -30,6 +31,7 @@ describe("donation creation", () => {
       amount: 1000,
       currency: "USD",
       type: "GENERAL",
+      locale: "en",
       projectId: null,
       campaignId: null,
       donorName: "Should not persist",
@@ -45,7 +47,7 @@ describe("donation creation", () => {
   it("creates a donor record once per email", () => {
     const email = "repeat@example.org";
     for (let i = 0; i < 3; i++) {
-      createDonation({ amount: 1000, currency: "USD", type: "GENERAL", projectId: null, campaignId: null, donorName: "R", donorEmail: email, anonymous: false, consent: true });
+      createDonation({ amount: 1000, currency: "USD", type: "GENERAL", locale: "en", projectId: null, campaignId: null, donorName: "R", donorEmail: email, anonymous: false, consent: true });
     }
     const donors = db.prepare("SELECT COUNT(*) AS c FROM donors WHERE email = ?").get(email) as { c: number };
     expect(donors.c).toBe(1);

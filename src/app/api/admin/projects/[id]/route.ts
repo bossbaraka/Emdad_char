@@ -5,9 +5,10 @@ import { can } from "@/modules/identity/service";
 import { getProjectById, updateProject, deleteProject } from "@/modules/projects/service";
 import { recordAudit } from "@/modules/audit/service";
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, { params: pendingParams }: { params: Promise<{ id: string }> }) {
+  const params = await pendingParams;
   try {
-    const user = requirePermission("projects.update");
+    const user = await requirePermission("projects.update");
     const existing = getProjectById(params.id);
     if (!existing) throw notFound("Project");
 
@@ -46,9 +47,10 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, { params: pendingParams }: { params: Promise<{ id: string }> }) {
+  const params = await pendingParams;
   try {
-    const user = requirePermission("projects.update");
+    const user = await requirePermission("projects.update");
     if (!getProjectById(params.id)) throw notFound("Project");
     const donations = (await import("@/lib/db")).db
       .prepare(`SELECT COUNT(*) AS c FROM donations WHERE project_id = ?`)
