@@ -24,7 +24,9 @@ export const volunteerSchema = z.object({
 export const donationSchema = z
   .object({
     amount: z.number().int().min(500, "Minimum donation is 5").max(5_000_000),
-    currency: z.enum(["USD", "EUR", "GBP", "ILS"]).default("USD"),
+    // Projects and campaigns are budgeted in USD. Accepting other currencies
+    // without an FX ledger would make every aggregate financially incorrect.
+    currency: z.literal("USD").default("USD"),
     type: z.enum(["GENERAL", "PROJECT"]).default("GENERAL"),
     projectId: z.string().trim().optional().nullable(),
     campaignId: z.string().trim().optional().nullable(),
@@ -32,6 +34,8 @@ export const donationSchema = z
     donorEmail: email.optional().nullable(),
     anonymous: z.boolean().optional(),
     consent: z.boolean().optional(),
+    locale: z.enum(["ar", "en"]).default("ar"),
+    idempotencyKey: z.string().trim().min(8).max(100).optional(),
   })
   .superRefine((value, ctx) => {
     if (value.type === "PROJECT" && !value.projectId) {

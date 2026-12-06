@@ -41,7 +41,10 @@ export interface DonationRow {
   id: string; amount: number; currency: string; type: string; status: string;
   donor_id: string | null; donor_name: string | null; donor_email: string | null;
   project_id: string | null; campaign_id: string | null; payment_id: string | null;
-  receipt_sent: number; reference: string; created_at: string; updated_at: string;
+  checkout_session_id: string | null; idempotency_key: string | null;
+  refunded_amount: number; receipt_sent: number;
+  receipt_attempted_at: string | null; receipt_sent_at: string | null; reference: string;
+  created_at: string; updated_at: string;
 }
 
 export interface PaymentRow {

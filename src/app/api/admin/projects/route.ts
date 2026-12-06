@@ -7,7 +7,7 @@ import { recordAudit } from "@/modules/audit/service";
 
 export async function POST(request: Request) {
   try {
-    const user = requirePermission("projects.create");
+    const user = await requirePermission("projects.create");
     const body = await request.json().catch(() => null);
     const parsed = projectSchema.safeParse(body);
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid project", 422);

@@ -5,9 +5,10 @@ import { can } from "@/modules/identity/service";
 import { getProgramById, updateProgram, deleteProgram } from "@/modules/programs/service";
 import { recordAudit } from "@/modules/audit/service";
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, { params: pendingParams }: { params: Promise<{ id: string }> }) {
+  const params = await pendingParams;
   try {
-    const user = requirePermission("programs.manage");
+    const user = await requirePermission("programs.manage");
     if (!getProgramById(params.id)) throw notFound("Program");
 
     const parsed = programSchema.partial().safeParse(await request.json().catch(() => null));
@@ -36,9 +37,10 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, { params: pendingParams }: { params: Promise<{ id: string }> }) {
+  const params = await pendingParams;
   try {
-    const user = requirePermission("programs.manage");
+    const user = await requirePermission("programs.manage");
     if (!getProgramById(params.id)) throw notFound("Program");
     deleteProgram(params.id);
     recordAudit({ userId: user.id, userEmail: user.email, action: "program.deleted", entity: "program", entityId: params.id });

@@ -4,9 +4,10 @@ import { requirePermission } from "@/modules/identity/guard";
 import { getCampaignById, updateCampaign, deleteCampaign } from "@/modules/campaigns/service";
 import { recordAudit } from "@/modules/audit/service";
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, { params: pendingParams }: { params: Promise<{ id: string }> }) {
+  const params = await pendingParams;
   try {
-    const user = requirePermission("campaigns.manage");
+    const user = await requirePermission("campaigns.manage");
     if (!getCampaignById(params.id)) throw notFound("Campaign");
 
     const parsed = campaignSchema.partial().safeParse(await request.json().catch(() => null));
@@ -32,9 +33,10 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, { params: pendingParams }: { params: Promise<{ id: string }> }) {
+  const params = await pendingParams;
   try {
-    const user = requirePermission("campaigns.manage");
+    const user = await requirePermission("campaigns.manage");
     if (!getCampaignById(params.id)) throw notFound("Campaign");
     const { db } = await import("@/lib/db");
     const linked = db.prepare("SELECT COUNT(*) AS c FROM donations WHERE campaign_id = ?").get(params.id) as { c: number };

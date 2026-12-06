@@ -82,20 +82,39 @@ CREATE TABLE IF NOT EXISTS payments (
 
 CREATE TABLE IF NOT EXISTS donations (
   id TEXT PRIMARY KEY,
-  amount INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'USD',
+  amount INTEGER NOT NULL CHECK (amount > 0), currency TEXT NOT NULL DEFAULT 'USD',
   type TEXT NOT NULL DEFAULT 'GENERAL',
-  status TEXT NOT NULL DEFAULT 'PENDING',
+  status TEXT NOT NULL DEFAULT 'PENDING'
+    CHECK (status IN ('PENDING','SUCCEEDED','FAILED','PARTIALLY_REFUNDED','REFUNDED')),
   donor_id TEXT REFERENCES donors(id),
   donor_name TEXT, donor_email TEXT,
   project_id TEXT REFERENCES projects(id),
   campaign_id TEXT REFERENCES campaigns(id),
   payment_id TEXT REFERENCES payments(id),
+  checkout_session_id TEXT,
+  idempotency_key TEXT,
+  refunded_amount INTEGER NOT NULL DEFAULT 0 CHECK (refunded_amount >= 0),
   receipt_sent INTEGER NOT NULL DEFAULT 0,
+  receipt_attempted_at TEXT,
+  receipt_sent_at TEXT,
   reference TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_donations_status ON donations(status);
 CREATE INDEX IF NOT EXISTS idx_donations_project ON donations(project_id);
+CREATE INDEX IF NOT EXISTS idx_donations_payment ON donations(payment_id);
+CREATE INDEX IF NOT EXISTS idx_donations_checkout ON donations(checkout_session_id);
+
+CREATE TABLE IF NOT EXISTS refunds (
+  id TEXT PRIMARY KEY,
+  donation_id TEXT NOT NULL REFERENCES donations(id),
+  payment_id TEXT NOT NULL REFERENCES payments(id),
+  stripe_event_id TEXT NOT NULL UNIQUE,
+  amount INTEGER NOT NULL CHECK (amount > 0),
+  currency TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_refunds_donation ON refunds(donation_id);
 
 CREATE TABLE IF NOT EXISTS beneficiaries (
   id TEXT PRIMARY KEY,

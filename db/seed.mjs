@@ -17,7 +17,8 @@ const id = (p, n) => `${p}_${n}`;
 // ---- identity -------------------------------------------------------------
 const PERMS = [
   ["projects.create","Create projects","إنشاء مشاريع"],["projects.update","Update projects","تعديل المشاريع"],
-  ["projects.publish","Publish projects","نشر المشاريع"],["programs.manage","Manage programs","إدارة البرامج"],
+  ["projects.publish","Publish projects","نشر المشاريع"],["projects.verify_spend","Verify project spend","اعتماد إنفاق المشاريع"],
+  ["programs.manage","Manage programs","إدارة البرامج"],
   ["campaigns.manage","Manage campaigns","إدارة الحملات"],["donations.view","View donations","عرض التبرعات"],
   ["donations.refund","Refund donations","استرداد التبرعات"],["reports.manage","Manage reports","إدارة التقارير"],
   ["beneficiaries.view","View beneficiaries","عرض المستفيدين"],["beneficiaries.update","Update beneficiaries","تعديل المستفيدين"],
@@ -37,7 +38,7 @@ const ROLE_PERMS = {
   SUPER_ADMIN: PERMS.map(p => p[0]),
   ADMIN: PERMS.map(p => p[0]).filter(k => k !== "settings.manage"),
   PROJECT_MANAGER: ["projects.create","projects.update","projects.publish","programs.manage","beneficiaries.view","beneficiaries.update","reports.manage"],
-  FINANCE_MANAGER: ["donations.view","donations.refund","reports.manage","audit.view"],
+  FINANCE_MANAGER: ["donations.view","donations.refund","projects.verify_spend","reports.manage","audit.view"],
   MEDIA_MANAGER: ["media.manage","content.create","content.update","partners.manage"],
   CONTENT_EDITOR: ["content.create","content.update"],
 };
@@ -72,7 +73,7 @@ for (const [email, pw, name, role] of users)
 db.prepare("DELETE FROM organizations").run();
 db.prepare(`INSERT INTO organizations (id,name_en,name_ar,mission_en,mission_ar,vision_en,vision_ar,email,phone,address_en,address_ar,updated_at)
   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run("org_main",
-  "Emdad Charitable Foundation","مؤسسة إمداد الخيرية",
+  "Emdad Al-Khair Foundation","مؤسسة إمداد الخير",
   "We deliver principled humanitarian assistance across Gaza — food, shelter, health and education — restoring dignity to families affected by crisis.",
   "نقدّم مساعدات إنسانية وفق المبادئ في قطاع غزة — الغذاء والمأوى والصحة والتعليم — لإعادة الكرامة للأسر المتأثرة بالأزمات.",
   "A Gaza where every family lives in safety, with access to food, healthcare, education and opportunity.",
@@ -145,47 +146,47 @@ const projects = [
    "Each parcel holds 50 kg of flour, 10 kg of rice, 5 litres of oil, 4 kg of legumes, 2 kg of sugar and 1 kg of salt — roughly one month of staples for a family of six. Distribution takes place on the 5th of each month at four points in Beit Lahia and Jabalia, against a list agreed with the neighbourhood committees.",
    "تحتوي كل سلة على 50 كغ طحين و10 كغ أرز و5 لترات زيت و4 كغ بقوليات و2 كغ سكر و1 كغ ملح — ما يعادل حاجة شهر لأسرة من ستة أفراد. يجري التوزيع في الخامس من كل شهر في أربع نقاط ببيت لاهيا وجباليا، وفق قائمة متفق عليها مع لجان الأحياء.",
    "sec_food-security","prg_food","North Gaza",day(-120),day(240),"ACTIVE",4200,480000,312400,201000,1,68,
-   "/media/gaza/food-bowls.jpg"],
+   "/media/gaza/food-access-rubble.jpg"],
   ["prj_community_kitchens","community-kitchens","Community Kitchens Initiative","مبادرة المطابخ المجتمعية",
    "Four kitchens in Deir al-Balah and Khan Younis cook 1,800 hot meals a day, staffed by cooks hired from the displaced community. The daily menu rotates on a seven-day cycle reviewed by a nutritionist for protein and micronutrient content.",
    "أربعة مطابخ في دير البلح وخان يونس تُعِدّ 1,800 وجبة ساخنة يوميًا، يعمل فيها طهاة من المجتمع النازح. تتغيّر القائمة اليومية وفق دورة سبعة أيام يراجعها أخصائي تغذية لضمان البروتين والمغذيات الدقيقة.",
    "sec_food-security","prg_food","Deir al-Balah",day(-90),day(180),"ACTIVE",5600,260000,198500,143200,1,74,
-   "/media/gaza/community-kitchen.webp"],
+   "null"],
   ["prj_mobile_clinics","mobile-clinics","Mobile Clinics — Middle Area","عيادات متنقلة — المنطقة الوسطى",
    "Three clinics run a fixed weekly route across six sites in the Middle Area, staffed by a physician, a nurse and a community health worker. They treat hypertension, diabetes and childhood illness, and refer anything beyond primary care to partner hospitals the same week.",
    "ثلاث عيادات تسير على مسار أسبوعي ثابت عبر ستة مواقع في المنطقة الوسطى، بطبيب وممرض وعامل صحي مجتمعي. تعالج ارتفاع الضغط والسكري وأمراض الطفولة، وتُحيل ما يتجاوز الرعاية الأولية إلى مستشفيات شريكة خلال الأسبوع نفسه.",
    "sec_health","prg_health","Middle Area",day(-150),day(200),"ACTIVE",8600,340000,221000,158000,1,62,
-   "/media/gaza/mobile-clinic-infant.webp"],
+   "null"],
   ["prj_maternal","maternal-health","Maternal Health Support","دعم صحة الأمومة",
    "Antenatal and postnatal check-ups, safe delivery kits and newborn screening for expectant mothers in Gaza City. Every mother enrolled receives four scheduled visits and a referral pathway for complications.",
    "فحوصات ما قبل الولادة وبعدها وحقائب ولادة آمنة وفحص لحديثي الولادة للأمهات الحوامل في مدينة غزة. تحصل كل أم مسجّلة على أربع زيارات مجدولة ومسار إحالة للمضاعفات.",
    "sec_health","prg_health","Gaza City",day(-200),day(-20),"COMPLETED",2400,150000,150000,144800,1,100,
-   "/media/gaza/mobile-clinic-mother.webp"],
+   "null"],
   ["prj_catchup","catch-up-education","Catch-up Education Classes","صفوف التعليم التعويضي",
    "Accelerated classes in Arabic, mathematics and science for children who have missed two or more school years. Classes run in two shifts in tent classrooms, taught by 64 teachers recruited from the local community, with a psychosocial session every week.",
    "صفوف معجّلة في اللغة العربية والرياضيات والعلوم للأطفال الذين فقدوا عامين دراسيين أو أكثر. تُدار بفترتين في صفوف خيام، ويُدرّسها 64 معلمًا من المجتمع المحلي، مع جلسة دعم نفسي أسبوعيًا.",
    "sec_education","prg_education","Gaza City",day(-100),day(260),"ACTIVE",3200,210000,132700,88000,0,55,
-   "/media/gaza/tent-classroom.jpg"],
+   "null"],
   ["prj_learning_kits","learning-kits","Learning Kits Distribution","توزيع الحقائب التعليمية",
    "A school bag, six notebooks, pens, a geometry set and two age-appropriate readers per child, assembled locally and distributed through the same committees that verify the household lists.",
    "حقيبة مدرسية وستة دفاتر وأقلام وطقم هندسة وكتابا قراءة مناسبين للعمر لكل طفل، تُجمَّع محليًا وتُوزّع عبر اللجان نفسها التي تتحقق من قوائم الأسر.",
    "sec_education","prg_education","Khan Younis",day(-60),day(120),"ACTIVE",10000,120000,74500,40000,0,48,
-   "/media/gaza/tent-school-deir-al-balah.jpg"],
+   "null"],
   ["prj_shelter_kits","shelter-kits","Winter Shelter Kits","حقائب المأوى الشتوية",
    "Two thermal blankets, a 4x6 m waterproof tarpaulin, two mattresses and winter clothing for a family of five, plus rope and pegs to secure a tent against wind. Households headed by women are prioritised.",
    "بطانيتان حراريتان ومشمع عازل 4×6 أمتار ومرتبتان وملابس شتوية لأسرة من خمسة أفراد، مع حبال وأوتاد لتثبيت الخيمة أمام الريح. تُمنح الأولوية للأسر التي تعيلها نساء.",
    "sec_shelter","prg_shelter","Rafah",day(-45),day(90),"ACTIVE",3500,420000,268900,175400,1,64,
-   "/media/gaza/tent-camp-khan-younis.jpg"],
+   "/media/gaza/displacement-khan-younis.jpg"],
   ["prj_water_trucking","water-trucking","Emergency Water Trucking","نقل المياه الطارئ",
    "A daily delivery to 42 displacement sites, providing a minimum of 15 litres per person per day — the emergency threshold. Each site's water committee logs the delivery volume and reports shortfalls the same day.",
    "توصيل يومي إلى 42 موقع نزوح، بما يوفّر 15 لترًا على الأقل للشخص يوميًا — وهو حد الطوارئ. تسجّل لجنة المياه في كل موقع كمية التسليم وتبلّغ عن أي نقص في اليوم نفسه.",
    "sec_water-sanitation","prg_wash","Gaza Strip",day(-80),day(220),"ACTIVE",25000,390000,301200,214000,1,77,
-   "/media/gaza/water-trucking.jpg"],
+   "null"],
   ["prj_wash_rehab","wash-rehabilitation","WASH Infrastructure Rehabilitation","إعادة تأهيل البنية التحتية للمياه",
    "Repair of damaged water mains, pump stations and 200 latrines across three neighbourhoods in Gaza City, contracted to local engineering firms and supervised by our water engineer.",
    "إصلاح خطوط المياه الرئيسية المتضررة ومحطات الضخ و200 مرحاض في ثلاثة أحياء بمدينة غزة، بعقود مع شركات هندسية محلية وبإشراف مهندس المياه لدينا.",
    "sec_water-sanitation","prg_wash","Gaza City",day(30),day(400),"PLANNED",12000,650000,0,0,0,0,
-   "/media/gaza/water-jerrycans.jpg"],
+   "null"],
 ];
 for (const p of projects) insProject.run(...p, 1, now(), now());
 
@@ -212,19 +213,19 @@ const campaigns = [
   ["cmp_winter","winter-emergency-appeal","Winter Emergency Appeal","نداء الطوارئ الشتوي",
    "Rain has already flooded tents in Khan Younis and Rafah. $120 covers a full shelter kit — two thermal blankets, a waterproof tarpaulin, two mattresses and winter clothing for a family of five.",
    "أغرقت الأمطار خيامًا في خان يونس ورفح. 120 دولارًا تغطّي حقيبة مأوى كاملة — بطانيتان حراريتان ومشمع عازل ومرتبتان وملابس شتوية لأسرة من خمسة أفراد.",
-   500000,day(45),"ACTIVE","/media/gaza/tent-camp-unrwa.jpg","prj_shelter_kits"],
+   500000,day(45),"ACTIVE","/media/gaza/displacement-khan-younis.jpg","prj_shelter_kits"],
   ["cmp_meals","hot-meals-ramadan","Hot Meals for Families","وجبات ساخنة للأسر",
    "Our four kitchens cook 1,800 meals a day. $15 pays for ten meals; $450 keeps one kitchen running for a full day, including cooks' wages and gas.",
    "مطابخنا الأربعة تُعِدّ 1,800 وجبة يوميًا. 15 دولارًا تدفع ثمن عشر وجبات؛ و450 دولارًا تُشغّل مطبخًا كاملًا ليوم واحد، بما يشمل أجور الطهاة والغاز.",
-   260000,day(60),"ACTIVE","/media/gaza/community-kitchen.webp","prj_community_kitchens"],
+   260000,day(60),"ACTIVE","null","prj_community_kitchens"],
   ["cmp_water","clean-water-gaza","Clean Water for Gaza","مياه نظيفة لغزة",
    "Trucking keeps 42 sites at the 15-litre emergency threshold. $2,100 funds a week of water for one site of 700 people — the truck, the fuel and the chlorine testing.",
    "النقل يُبقي 42 موقعًا عند حد الطوارئ البالغ 15 لترًا. 2,100 دولار تموّل أسبوعًا من المياه لموقع واحد يضم 700 شخص — الشاحنة والوقود وفحص الكلور.",
-   390000,day(80),"ACTIVE","/media/gaza/water-jerrycans.jpg","prj_water_trucking"],
+   390000,day(80),"ACTIVE","null","prj_water_trucking"],
   ["cmp_school","back-to-learning","Back to Learning","العودة إلى التعليم",
    "A learning kit costs $12. $60 keeps a child in a catch-up class for a month, including the teacher's stipend and the rental of the tent space.",
    "الحقيبة التعليمية تكلّف 12 دولارًا. و60 دولارًا تُبقي الطفل في صف تعويضي لشهر، بما يشمل مكافأة المعلم وإيجار مساحة الخيمة.",
-   210000,day(100),"ACTIVE","/media/gaza/tent-school-deir-al-balah.jpg","prj_catchup"],
+   210000,day(100),"ACTIVE","null","prj_catchup"],
   ["cmp_general","general-fund","General Fund","الصندوق العام",
    "Unrestricted giving. Our programs committee allocates it monthly across the five sectors according to the latest needs assessment, and we publish how it was split.",
    "تبرّع غير مقيّد. تخصّصه لجنة البرامج شهريًا على القطاعات الخمسة وفق أحدث تقييم للاحتياجات، وننشر كيفية توزيعه.",
@@ -232,7 +233,7 @@ const campaigns = [
   ["cmp_closed","maternal-health-appeal","Maternal Health Appeal (closed)","نداء صحة الأمومة (مغلق)",
    "Completed. Funded four antenatal visits, a safe delivery kit and newborn screening for 2,400 mothers in Gaza City between March and November.",
    "مكتمل. موّل أربع زيارات لما قبل الولادة وحقيبة ولادة آمنة وفحص حديثي الولادة لـ 2,400 أم في مدينة غزة بين مارس ونوفمبر.",
-   150000,day(-25),"COMPLETED","/media/gaza/mobile-clinic-mother.webp","prj_maternal"],
+   150000,day(-25),"COMPLETED","null","prj_maternal"],
 ];
 for (const c of campaigns) insCamp.run(...c, now());
 
@@ -296,7 +297,7 @@ insDon.run(id("don","failed1"), 5000, "USD", "GENERAL", "FAILED", "dnr_2", "Ahme
   null, null, null, 0, "DN-SEED-FAIL1", day(-2), day(-2));
 
 // recompute raised from donations for accuracy
-db.prepare(`UPDATE projects SET raised = (SELECT COALESCE(SUM(amount),0) FROM donations d WHERE d.project_id = projects.id AND d.status='SUCCEEDED')`).run();
+db.prepare(`UPDATE projects SET raised = (SELECT COALESCE(SUM(CASE WHEN d.status IN ('SUCCEEDED','PARTIALLY_REFUNDED') THEN d.amount - d.refunded_amount ELSE 0 END),0) FROM donations d WHERE d.project_id = projects.id)`).run();
 
 // ---- beneficiaries --------------------------------------------------------
 db.prepare("DELETE FROM beneficiaries").run();
@@ -361,19 +362,19 @@ const articles = [
    "تسليم 1,200 حقيبة مأوى في رفح وخان يونس ودير البلح — وما لا يزال ناقصًا قبل أن تسوء الأمطار.",
    "In the first month of the Winter Emergency Appeal, field teams delivered 1,200 shelter kits across Rafah, Khan Younis and Deir al-Balah. Each kit holds two thermal blankets, a 4x6 metre waterproof tarpaulin, two mattresses, winter clothing for five people, and the rope and pegs needed to hold a tent down in wind.\n\nHouseholds were identified by the same neighbourhood committees that run our food distributions, which means the list was agreed locally before the trucks arrived. In practice this cut the waiting time at distribution points to under twenty minutes and removed the duplication we saw last winter, when two organisations delivered to the same 300 tents in Mawasi.\n\nWhat is still missing is the part money cannot fully buy: space. Many families are not replacing a damaged tent, they are reinforcing one that is already pitched too close to a neighbour. Of the 3,500 households on the verified list, 1,200 have received kits and 2,300 are waiting. At the current funding rate the appeal covers roughly 400 more kits before the end of the season.\n\nThe appeal remains open. A kit costs $120 including transport.",
    "في الشهر الأول من نداء الطوارئ الشتوي، سلّمت الفرق الميدانية 1,200 حقيبة مأوى في رفح وخان يونس ودير البلح. تحتوي كل حقيبة على بطانيتين حراريتين ومشمع عازل 4×6 أمتار ومرتبتين وملابس شتوية لخمسة أشخاص، مع الحبال والأوتاد اللازمة لتثبيت الخيمة أمام الريح.\n\nحُدّدت الأسر بواسطة لجان الأحياء نفسها التي تدير توزيع الغذاء، أي أن القائمة اتُّفق عليها محليًا قبل وصول الشاحنات. عمليًا قلّل ذلك وقت الانتظار في نقاط التوزيع إلى أقل من عشرين دقيقة، وأزال الازدواجية التي شهدناها الشتاء الماضي حين وزّعت منظمتان على الخيام الـ300 نفسها في المواصي.\n\nما لا يزال ناقصًا هو ما لا يستطيع المال شراءه بالكامل: المساحة. كثير من الأسر لا تستبدل خيمة متضررة، بل تدعّم خيمة منصوبة أصلًا على مسافة قريبة جدًا من جارتها. من أصل 3,500 أسرة في القائمة الموثّقة، تلقّت 1,200 حقيبة ولا يزال 2,300 في الانتظار. وبمعدل التمويل الحالي يغطي النداء نحو 400 حقيبة إضافية قبل نهاية الموسم.\n\nالنداء لا يزال مفتوحًا. تكلّف الحقيبة 120 دولارًا شاملة النقل.",
-   "FIELD UPDATE","winter,shelter,rafah","/media/gaza/tent-camp-unrwa.jpg","PUBLISHED","usr_admin",day(-6)],
+   "FIELD UPDATE","winter,shelter,rafah","/media/gaza/displacement-khan-younis.jpg","PUBLISHED","usr_admin",day(-6)],
   ["art_2","community-kitchens-milestone","Community kitchens serve their 500,000th meal","المطابخ المجتمعية تقدّم الوجبة رقم 500,000",
    "Four kitchens, 1,800 meals a day, and the cooks who are themselves displaced.",
    "أربعة مطابخ، 1,800 وجبة يوميًا، وطهاة نازحون هم أنفسهم.",
    "This week the fourth community kitchen passed its 100,000th meal, bringing the programme total to just over 500,000 since the first kitchen opened in Deir al-Balah.\n\nThe kitchens employ 46 cooks and kitchen assistants, all of them displaced from northern Gaza and now living within walking distance of where they work. Wages are paid weekly in cash. That detail matters more than it sounds: it means the programme is not only feeding people but putting a small, predictable income into 46 households that would otherwise have none.\n\nEach kitchen runs a seven-day rotating menu reviewed by a nutritionist — lentils, chickpeas, rice, seasonal vegetables, and chicken twice a week — with quantities scaled to hit roughly 700 kcal and 25 g of protein per meal. Cooking is done on gas supplied through the same logistics chain as the food, so a gas shortage and a food shortage are one problem rather than two.\n\nAt $0.85 per meal, the kitchens are the cheapest way we currently deliver a hot, nutritionally adequate portion. A day of operation for one kitchen costs $450.",
    "هذا الأسبوع تجاوز المطبخ المجتمعي الرابع وجبته رقم 100,000، ليصل إجمالي البرنامج إلى ما يزيد قليلًا على 500,000 وجبة منذ افتتاح أول مطبخ في دير البلح.\n\nتوظّف المطابخ 46 طاهيًا ومساعد مطبخ، جميعهم نازحون من شمال غزة ويعيشون الآن على مسافة قريبة من مكان عملهم. تُدفع الأجور أسبوعيًا نقدًا. هذه التفصيلة أهم مما تبدو: فالبرنامج لا يطعم الناس فحسب، بل يضع دخلًا صغيرًا ومنتظمًا في 46 أسرة لولا ذلك لما كان لها دخل.\n\nيعمل كل مطبخ بقائمة سبعة أيام متغيّرة يراجعها أخصائي تغذية — عدس وحمص وأرز وخضار موسمية ودجاج مرتين أسبوعيًا — بكميات محسوبة لتوفير نحو 700 سعرة حرارية و25 غرامًا من البروتين لكل وجبة. ويُستخدم الغاز المورَّد عبر سلسلة الإمداد نفسها، بحيث يصبح نقص الغاز ونقص الغذاء مشكلة واحدة لا مشكلتين.\n\nبتكلفة 0.85 دولار للوجبة، تُعدّ المطابخ أرخص وسيلة لدينا لتقديم وجبة ساخنة ومتوازنة غذائيًا. ويكلّف تشغيل مطبخ واحد ليوم كامل 450 دولارًا.",
-   "PROGRAM NEWS","food,kitchens,nutrition","/media/gaza/community-kitchen.webp","PUBLISHED","usr_editor",day(-14)],
+   "PROGRAM NEWS","food,kitchens,nutrition","null","PUBLISHED","usr_editor",day(-14)],
   ["art_3","mobile-clinics-expansion","Mobile clinics expand to six sites in the Middle Area","توسّع العيادات المتنقلة إلى ستة مواقع في المنطقة الوسطى",
    "Two new routes now reach communities where the nearest working health facility is over forty minutes away.",
    "مساران جديدان يصلان إلى مجتمعات يبعد عنها أقرب مرفق صحي عامل أكثر من أربعين دقيقة.",
    "The primary healthcare programme has expanded from four mobile clinic sites to six. The two new routes serve communities in the Middle Area where the nearest functioning health facility is more than forty minutes away on foot, and considerably longer when the roads are damaged.\n\nEach clinic runs with a physician, a nurse and a community health worker, and carries a fixed formulary: antihypertensives, insulin and oral diabetes medication, antibiotics from the WHO essential list, and paediatric rehydration salts. The community health worker does the part a doctor cannot — following up between visits, checking that medication is actually being taken, and flagging households where a child has stopped gaining weight.\n\nLast month the six clinics recorded 4,180 consultations. Of those, 62% were for chronic disease follow-up, 24% for acute childhood illness, and 180 patients were referred onward to partner hospitals, all within the same week.\n\nMedication stockouts remain the main operational risk. Two of the six clinics ran short of insulin for eight days in the last quarter, which is recorded in the quarterly report rather than smoothed over.",
    "توسّع برنامج الرعاية الصحية الأولية من أربعة مواقع للعيادات المتنقلة إلى ستة. يخدم المساران الجديدان مجتمعات في المنطقة الوسطى يبعد عنها أقرب مرفق صحي عامل أكثر من أربعين دقيقة سيرًا على الأقدام، وأطول بكثير حين تكون الطرق متضررة.\n\nتعمل كل عيادة بطبيب وممرض وعامل صحي مجتمعي، وتحمل قائمة أدوية ثابتة: خافضات الضغط والأنسولين وأدوية السكري الفموية والمضادات الحيوية من قائمة منظمة الصحة الأساسية وأملاح الإماهة للأطفال. ويقوم العامل الصحي المجتمعي بالجزء الذي لا يستطيعه الطبيب — المتابعة بين الزيارات، والتأكد من تناول الدواء فعلًا، ورصد الأسر التي توقف فيها وزن طفل عن الزيادة.\n\nسجّلت العيادات الست الشهر الماضي 4,180 استشارة، منها 62% لمتابعة الأمراض المزمنة و24% لأمراض الطفولة الحادة، وأُحيل 180 مريضًا إلى مستشفيات شريكة، جميعهم خلال الأسبوع نفسه.\n\nيبقى انقطاع الأدوية الخطر التشغيلي الأساسي. نفد الأنسولين في عيادتين من الست لمدة ثمانية أيام في الربع الأخير، وهو ما يُسجَّل في التقرير الربعي بدلًا من تجاوزه.",
-   "PROGRAM NEWS","health,clinics,access","/media/gaza/mobile-clinic-infant.webp","PUBLISHED","usr_editor",day(-28)],
+   "PROGRAM NEWS","health,clinics,access","null","PUBLISHED","usr_editor",day(-28)],
   ["art_4","audited-statements-2024","2024 audited financial statements published","نشر البيانات المالية المدقّقة لعام 2024",
    "The auditors issued an unqualified opinion, and we are publishing the restricted-fund breakdown alongside it.",
    "أصدر المدققون رأيًا غير متحفّظ، وننشر معه تفصيل الأموال المقيّدة.",
@@ -385,7 +386,7 @@ const articles = [
    "أربعة وستون معلمًا، فترتان يوميًا، ومنهج أُعيد بناؤه حول ما فاته الأطفال فعلًا.",
    "Catch-up classes opened this week for 1,400 children who have missed two or more school years. Teaching happens in tent classrooms in Gaza City, in two shifts, with 64 teachers recruited from the local community and paid a monthly stipend.\n\nThe curriculum was rebuilt rather than resumed. Children returning after two years away had not simply paused at page 40 of a textbook — they had lost the foundation the next chapter assumed. The first eight weeks therefore focus on Arabic reading fluency and number sense before moving to grade-level content, and each child is assessed on entry so the class starts where they actually are.\n\nEvery class runs a psychosocial support session once a week, led by a trained facilitator. In practice, teachers report that this is the part children ask about first.\n\nCapacity is the binding constraint, not demand: there are 2,900 children on the waiting list for 1,400 places. Opening another shift costs roughly $60 per child per month.",
    "افتُتحت صفوف تعويضية هذا الأسبوع لـ 1,400 طفل فقدوا عامين دراسيين أو أكثر. يجري التعليم في صفوف خيام في مدينة غزة، بفترتين، مع 64 معلمًا من المجتمع المحلي يتقاضون مكافأة شهرية.\n\nأُعيد بناء المنهج بدلًا من استئنافه. الأطفال العائدون بعد غياب عامين لم يتوقفوا عند صفحة 40 من كتاب — بل فقدوا الأساس الذي يفترضه الفصل التالي. لذلك تركّز الأسابيع الثمانية الأولى على طلاقة القراءة بالعربية والحس العددي قبل الانتقال إلى محتوى الصف، ويُقيَّم كل طفل عند الدخول لتبدأ الصف من حيث هو فعلًا.\n\nيقدّم كل صف جلسة دعم نفسي واجتماعي مرة أسبوعيًا بإشراف ميسّر مدرّب. وعمليًا، يُبلّغ المعلمون أن هذا هو الجزء الذي يسأل عنه الأطفال أولًا.\n\nالطاقة الاستيعابية هي القيد، لا الطلب: هناك 2,900 طفل على قائمة الانتظار مقابل 1,400 مقعد. وتكلّف فتح فترة إضافية نحو 60 دولارًا للطفل شهريًا.",
-   "FIELD UPDATE","education,children","/media/gaza/tent-classroom.jpg","PUBLISHED","usr_editor",day(-70)],
+   "FIELD UPDATE","education,children","null","PUBLISHED","usr_editor",day(-70)],
   ["art_6","draft-water-report","Draft: water quality monitoring results, Q4","مسودة: نتائج رصد جودة المياه، الربع الرابع",
    "Internal draft pending review by the water engineer and the WASH coordinator.",
    "مسودة داخلية بانتظار مراجعة مهندس المياه ومنسّق المياه والصرف الصحي.",
@@ -399,12 +400,8 @@ articles.forEach((a, i) => insArt.run(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[
 db.prepare("DELETE FROM media_assets").run();
 const insMedia = db.prepare("INSERT INTO media_assets (id,filename,url,mime,alt_text,size,project_id,article_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)");
 const media = [
-  ["food-distribution.jpg","/media/gaza/food-bowls.jpg","image/jpeg","Food parcel distribution in North Gaza",248000,"prj_food_parcels",null],
-  ["community-kitchen.jpg","/media/gaza/community-kitchen.webp","image/jpeg","Community kitchen serving hot meals",312000,"prj_community_kitchens","art_2"],
-  ["mobile-clinic.jpg","/media/gaza/mobile-clinic-infant.webp","image/jpeg","Mobile clinic consultation",276000,"prj_mobile_clinics","art_3"],
-  ["winter-kits.jpg","/media/gaza/tent-camp-unrwa.jpg","image/jpeg","Winter shelter kits ready for distribution",198000,"prj_shelter_kits","art_1"],
-  ["water-trucking.jpg","/media/gaza/water-trucking.jpg","image/jpeg","Water truck filling a site tank",221000,"prj_water_trucking",null],
-  ["classroom.jpg","/media/gaza/tent-classroom.jpg","image/jpeg","Children in a catch-up education class",187000,"prj_catchup","art_5"],
+  ["food-access-gaza.jpg","/media/gaza/food-access-rubble.jpg","image/jpeg","Girl carrying a cooking pot through rubble in Gaza",154000,"prj_food_parcels",null],
+  ["displaced-family-gaza.jpg","/media/gaza/displacement-khan-younis.jpg","image/jpeg","Displaced family with belongings on a cart in Khan Younis",280000,"prj_shelter_kits","art_1"],
 ];
 media.forEach((m, i) => insMedia.run(id("med",i+1), m[0], m[1], m[2], m[3], m[4], m[5], m[6], day(-50+i*5)));
 

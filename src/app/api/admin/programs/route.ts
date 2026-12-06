@@ -7,7 +7,7 @@ import { recordAudit } from "@/modules/audit/service";
 
 export async function POST(request: Request) {
   try {
-    const user = requirePermission("programs.manage");
+    const user = await requirePermission("programs.manage");
     const parsed = programSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid program", 422);
     const input = parsed.data;

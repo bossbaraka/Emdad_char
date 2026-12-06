@@ -77,14 +77,27 @@ export function updateProject(id: string, input: Partial<ProjectInput>) {
   const current = getProjectById(id);
   if (!current) return false;
   const merged = { ...current, ...input, updated_at: nowIso() };
+  const verifiedSpent = input.spent !== undefined && input.spent !== current.spent ? 0 : current.verified_spent;
   db.prepare(
     `UPDATE projects SET title_en=@title_en, title_ar=@title_ar, desc_en=@desc_en, desc_ar=@desc_ar,
       sector_id=@sector_id, program_id=@program_id, location=@location, start_date=@start_date,
       end_date=@end_date, status=@status, target_beneficiaries=@target_beneficiaries, budget=@budget,
-      spent=@spent, progress=@progress, image_url=@image_url, published=@published, updated_at=@updated_at
+      spent=@spent, verified_spent=@verified_spent, progress=@progress, image_url=@image_url,
+      published=@published, updated_at=@updated_at
      WHERE id=@id`,
-  ).run(merged);
+  ).run({ ...merged, verified_spent: verifiedSpent });
   return true;
+}
+
+/** Finance-only verification. General project edits can never set this flag. */
+export function verifyProjectSpend(id: string, spent: number) {
+  return db.transaction(() => {
+    const current = getProjectById(id);
+    if (!current) return false;
+    db.prepare(`UPDATE projects SET spent = ?, verified_spent = 1, updated_at = ? WHERE id = ?`)
+      .run(spent, nowIso(), id);
+    return true;
+  })();
 }
 
 export function deleteProject(id: string) {
@@ -94,7 +107,7 @@ export function deleteProject(id: string) {
 /** Recomputes the cached `raised` figure from confirmed donations only. */
 export function recalcProjectRaised(projectId: string) {
   const row = db
-    .prepare(`SELECT COALESCE(SUM(amount), 0) AS total FROM donations WHERE project_id = ? AND status = 'SUCCEEDED'`)
+    .prepare(`SELECT COALESCE(SUM(CASE WHEN status IN ('SUCCEEDED','PARTIALLY_REFUNDED') THEN amount - refunded_amount ELSE 0 END), 0) AS total FROM donations WHERE project_id = ?`)
     .get(projectId) as { total: number };
   db.prepare(`UPDATE projects SET raised = ? WHERE id = ?`).run(row.total, projectId);
   return row.total;

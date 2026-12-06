@@ -6,7 +6,7 @@ import { recordAudit } from "@/modules/audit/service";
 
 export async function POST(request: Request) {
   try {
-    const user = requirePermission("campaigns.manage");
+    const user = await requirePermission("campaigns.manage");
     const parsed = campaignSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid campaign", 422);
     const input = parsed.data;

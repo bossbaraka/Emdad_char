@@ -3,7 +3,7 @@ import { destroySession, SESSION_COOKIE, resolveSession } from "@/modules/identi
 import { recordAudit } from "@/modules/audit/service";
 
 export async function POST() {
-  const sid = cookies().get(SESSION_COOKIE)?.value;
+  const sid = (await cookies()).get(SESSION_COOKIE)?.value;
   const user = resolveSession(sid);
   if (user) recordAudit({ action: "auth.logout", entity: "user", entityId: user.id, userId: user.id, userEmail: user.email });
   destroySession(sid);

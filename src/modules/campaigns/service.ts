@@ -10,7 +10,7 @@ export interface CampaignWithMeta extends CampaignRow {
 
 const base = `
   SELECT c.*, p.title_en AS project_title_en, p.title_ar AS project_title_ar, p.slug AS project_slug,
-    (SELECT COALESCE(SUM(d.amount), 0) FROM donations d WHERE d.campaign_id = c.id AND d.status = 'SUCCEEDED') AS raised
+    (SELECT COALESCE(SUM(CASE WHEN d.status IN ('SUCCEEDED','PARTIALLY_REFUNDED') THEN d.amount - d.refunded_amount ELSE 0 END), 0) FROM donations d WHERE d.campaign_id = c.id) AS raised
   FROM campaigns c LEFT JOIN projects p ON p.id = c.project_id
 `;
 
