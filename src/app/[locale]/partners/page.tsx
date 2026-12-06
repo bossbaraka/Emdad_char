@@ -89,45 +89,47 @@ export default async function PartnersPage({ params: pendingParams }: { params: 
               </aside>
 
               <div className="lg:col-span-9">
-                <table className="table-editorial">
-                  <caption className="mb-3 text-start text-micro text-ink-muted">
-                    {ar ? "الجهات الشريكة وصيغة التعاون مع كل منها." : "Partner institutions and the form each cooperation takes."}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{ar ? "الجهة" : "Institution"}</th>
-                      <th scope="col">{ar ? "صيغة التعاون" : "Cooperation"}</th>
-                      <th scope="col" className="hidden md:table-cell">{ar ? "النطاق" : "Scope"}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {partners.map((partner) => (
-                      <tr key={partner.id}>
-                        <td>
-                          {partner.website ? (
-                            <a
-                              href={partner.website}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-medium text-ink underline decoration-rule underline-offset-4 hover:text-brand-700 hover:decoration-brand-400"
-                            >
-                              {pick(partner, "name", locale)}
-                              <span className="sr-only"> ({ar ? "يفتح في نافذة جديدة" : "opens in a new tab"})</span>
-                            </a>
-                          ) : (
-                            <span className="font-medium text-ink">{pick(partner, "name", locale)}</span>
-                          )}
-                        </td>
-                        <td className="text-ink-muted">
-                          {categoryLabels[partner.category]?.[locale] ?? partner.category.replace(/_/g, " ")}
-                        </td>
-                        <td className="hidden max-w-md text-small text-ink-soft md:table-cell">
-                          {pick(partner, "desc", locale)}
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="table-editorial">
+                    <caption className="mb-3 text-start text-micro text-ink-muted">
+                      {ar ? "الجهات الشريكة وصيغة التعاون مع كل منها." : "Partner institutions and the form each cooperation takes."}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{ar ? "الجهة" : "Institution"}</th>
+                        <th scope="col">{ar ? "صيغة التعاون" : "Cooperation"}</th>
+                        <th scope="col" className="hidden md:table-cell">{ar ? "النطاق" : "Scope"}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {partners.map((partner) => (
+                        <tr key={partner.id}>
+                          <td>
+                            {partner.website ? (
+                              <a
+                                href={partner.website}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-ink underline decoration-rule underline-offset-4 hover:text-brand-700 hover:decoration-brand-400"
+                              >
+                                {pick(partner, "name", locale)}
+                                <span className="sr-only"> ({ar ? "يفتح في نافذة جديدة" : "opens in a new tab"})</span>
+                              </a>
+                            ) : (
+                              <span className="font-medium text-ink">{pick(partner, "name", locale)}</span>
+                            )}
+                          </td>
+                          <td className="text-ink-muted">
+                            {categoryLabels[partner.category]?.[locale] ?? partner.category.replace(/_/g, " ")}
+                          </td>
+                          <td className="hidden max-w-md text-small text-ink-soft md:table-cell">
+                            {pick(partner, "desc", locale)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}

@@ -77,7 +77,7 @@ export function AdminShell({
             <LogoMark size="sm" tone="white" />
             <div className="leading-tight">
               <p className="text-[11px] font-semibold tracking-wide text-white">EMDAD</p>
-              <p className="text-[10px] text-brand-100/55">Administration</p>
+              <p className="text-[10px] text-brand-100/70">Administration</p>
             </div>
           </div>
 
@@ -87,7 +87,7 @@ export function AdminShell({
               if (items.length === 0) return null;
               return (
                 <div key={group} className="mb-4">
-                  <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand-100/40">
+                  <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand-100/70">
                     {groupLabels[group]}
                   </p>
                   <ul className="space-y-px">
@@ -120,7 +120,7 @@ export function AdminShell({
           <div className="border-t border-white/10 px-2 py-2">
             <Link
               href="/ar"
-              className="flex items-center gap-2 rounded-sm px-2.5 py-2 text-[11px] text-brand-100/60 hover:bg-white/[0.07] hover:text-white"
+              className="flex items-center gap-2 rounded-sm px-2.5 py-2 text-[11px] text-brand-100/70 hover:bg-white/[0.07] hover:text-white"
             >
               <span aria-hidden="true">↗</span> View public site
             </Link>

@@ -120,7 +120,7 @@ export default async function AdminDonationsPage({
         <div className="mt-2">
           <SpendVerification projects={spendProjects} />
           {unverifiedSpend > 0 && (
-            <p className="mt-2 border-s-2 border-ochre-600 bg-ochre-50 px-3 py-2 text-[11px] leading-relaxed text-ochre-800">
+            <p className="mt-2 border-s-2 border-ochre-600 bg-ochre-50 px-3 py-2 text-[11px] leading-relaxed text-ochre-700">
               {unverifiedSpend} project{unverifiedSpend === 1 ? "" : "s"} report spend that has not been approved by
               finance. Those figures are withheld from public pages until verified, and each approval is recorded in
               the audit log.
@@ -148,7 +148,7 @@ export default async function AdminDonationsPage({
                   }
                 >
                   {option.label}
-                  <span className={active ? "tabular text-white/60" : "tabular text-ink-muted"}>{count}</span>
+                  <span className={active ? "tabular text-white/70" : "tabular text-ink-muted"}>{count}</span>
                 </Link>
               );
             })}

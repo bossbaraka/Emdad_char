@@ -106,7 +106,7 @@ export function SectionIntro({
             <span
               className={cn(
                 "tabular pe-2.5 me-0.5 border-e",
-                tone === "dark" ? "border-white/25 text-white/45" : "border-rule text-clay-400",
+                tone === "dark" ? "border-white/25 text-white/70" : "border-rule text-clay-400",
               )}
             >
               {index}
@@ -333,7 +333,7 @@ export function Stat({
         {label}
       </dt>
       {(basis ?? hint) && (
-        <p className={cn("mt-1 text-[11px] leading-snug", tone === "dark" ? "text-brand-100/60" : "text-ink-muted")}>
+        <p className={cn("mt-1 text-[11px] leading-snug", tone === "dark" ? "text-brand-100/70" : "text-ink-muted")}>
           {basis ?? hint}
         </p>
       )}

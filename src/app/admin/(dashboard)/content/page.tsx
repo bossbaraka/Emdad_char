@@ -34,11 +34,11 @@ export default async function AdminContentPage() {
         <div className="mb-2 grid gap-2 lg:grid-cols-2">
           {pending.length > 0 && (
             <div className="border-s-2 border-ochre-600 bg-ochre-50 px-3 py-2.5">
-              <p className="text-[11.5px] font-semibold text-ochre-900">
+              <p className="text-[11.5px] font-semibold text-ochre-700">
                 {pending.length} article{pending.length === 1 ? "" : "s"} require approval before publication.
               </p>
               {!can(user, "content.approve") && (
-                <p className="mt-0.5 text-[10.5px] text-ochre-800">
+                <p className="mt-0.5 text-[10.5px] text-ochre-700">
                   Your role can draft and update, but approval needs <span className="font-mono">content.approve</span>.
                 </p>
               )}

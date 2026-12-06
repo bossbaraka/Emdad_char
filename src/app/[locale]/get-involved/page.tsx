@@ -138,7 +138,7 @@ export default async function GetInvolvedPage({ params: pendingParams }: { param
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <p className="kicker text-sky-200">
-                <span className="tabular border-e border-white/25 pe-2.5 me-0.5 text-white/45">03</span>
+                <span className="tabular border-e border-white/25 pe-2.5 me-0.5 text-white/70">03</span>
                 {dict.getInvolved.partnerTitle}
               </p>
               <h2 className="h2 mt-5 text-white">{ar ? "نتعاون مع من يشاركنا المعايير" : "We work with those who share the standard"}</h2>

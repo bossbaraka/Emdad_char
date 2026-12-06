@@ -83,9 +83,13 @@ export default async function ContactPage({ params: pendingParams }: { params: P
                 <p className="font-medium text-ink">{dict.org.name}</p>
                 <p>{locale === "ar" ? org?.address_ar : org?.address_en}</p>
                 <p>
-                  <a href={`mailto:${org?.email}`} className="link">{org?.email}</a>
+                  {org?.email ? (
+                    <a href={`mailto:${org.email}`} className="link">{org.email}</a>
+                  ) : (
+                    <span className="text-ink-muted">{ar ? "لم يُنشر بعد" : "Not published yet"}</span>
+                  )}
                 </p>
-                <p dir="ltr" className="tabular text-start">{org?.phone}</p>
+                {org?.phone && <p dir="ltr" className="tabular text-start">{org.phone}</p>}
               </address>
               <p className="mt-3 text-[11px] text-ink-muted">{dict.contact.hours}</p>
 

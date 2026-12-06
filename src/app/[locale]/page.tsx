@@ -313,36 +313,38 @@ export default async function HomePage({
                   <span>{ar ? "بقية المحفظة" : "Rest of the portfolio"}</span>
                   <span aria-hidden="true" className="h-px flex-1 bg-rule" />
                 </div>
-                <table className="table-editorial mt-1">
-                  <caption className="sr-only">
-                    {ar ? "المشاريع الأخرى والمبالغ المُحصّلة" : "Other published projects and amounts raised"}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{ar ? "المشروع" : "Project"}</th>
-                      <th scope="col" className="num">{ar ? "المُحصّل" : "Raised"}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {otherProjects.map((project) => (
-                      <tr key={project.id}>
-                        <td>
-                          <Link href={`/${locale}/projects/${project.slug}`} className="font-medium text-ink hover:text-brand-700 hover:underline">
-                            {pick(project, "title", locale)}
-                          </Link>
-                          <p className="mt-0.5 text-[11px] text-ink-muted">
-                            {project.location}
-                            <span aria-hidden="true" className="px-1.5">·</span>
-                            {percent(project.raised, project.budget)}%
-                          </p>
-                        </td>
-                        <td className="num text-ink-soft">
-                          {formatMoney(project.raised, "USD", locale)}
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="table-editorial mt-1">
+                    <caption className="sr-only">
+                      {ar ? "المشاريع الأخرى والمبالغ المُحصّلة" : "Other published projects and amounts raised"}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{ar ? "المشروع" : "Project"}</th>
+                        <th scope="col" className="num">{ar ? "المُحصّل" : "Raised"}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {otherProjects.map((project) => (
+                        <tr key={project.id}>
+                          <td>
+                            <Link href={`/${locale}/projects/${project.slug}`} className="font-medium text-ink hover:text-brand-700 hover:underline">
+                              {pick(project, "title", locale)}
+                            </Link>
+                            <p className="mt-0.5 text-[11px] text-ink-muted">
+                              {project.location}
+                              <span aria-hidden="true" className="px-1.5">·</span>
+                              {percent(project.raised, project.budget)}%
+                            </p>
+                          </td>
+                          <td className="num text-ink-soft">
+                            {formatMoney(project.raised, "USD", locale)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
                   {ar
                     ? "المبالغ محسوبة من التبرعات المؤكدة فقط."

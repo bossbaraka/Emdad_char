@@ -156,54 +156,56 @@ export default async function ProjectsPage({
                     {formatNumber(rest.length, locale)}
                   </span>
                 </div>
-                <table className="table-editorial mt-1">
-                  <caption className="sr-only">
-                    {ar ? "المشاريع المنشورة بميزانياتها ومبالغها المحصّلة" : "Published projects with budgets, raised totals and targets"}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{ar ? "المشروع والقطاع" : "Project and sector"}</th>
-                      <th scope="col">{dict.common.status}</th>
-                      <th scope="col" className="num">{dict.projects.budget}</th>
-                      <th scope="col" className="num">{dict.projects.raised}</th>
-                      <th scope="col" className="num hidden sm:table-cell">{dict.projects.target}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rest.map((project) => {
-                      const funded = percent(project.raised, project.budget);
-                      return (
-                        <tr key={project.id}>
-                          <td>
-                            <Link
-                              href={`/${locale}/projects/${project.slug}`}
-                              className="font-medium text-ink hover:text-brand-700 hover:underline"
-                            >
-                              {pick(project, "title", locale)}
-                            </Link>
-                            <p className="mt-0.5 text-[11px] text-ink-muted">
-                              {project.sector_name_en ? pick(project, "sector_name", locale) : "—"}
-                              <span aria-hidden="true" className="px-1.5">·</span>
-                              {project.location}
-                            </p>
-                            <div className="mt-2 max-w-[16rem]">
-                              <ProgressBar value={funded} label={`${pick(project, "title", locale)} — ${funded}%`} />
-                            </div>
-                          </td>
-                          <td><StatusPill status={project.status} locale={locale} /></td>
-                          <td className="num text-ink-soft">{formatMoney(project.budget, "USD", locale)}</td>
-                          <td className="num">
-                            <span className="font-medium text-ink">{formatMoney(project.raised, "USD", locale)}</span>
-                            <span className="ms-2 text-[11px] text-ink-muted">{funded}%</span>
-                          </td>
-                          <td className="num hidden text-ink-soft sm:table-cell">
-                            {formatNumber(project.target_beneficiaries, locale)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="table-editorial mt-1">
+                    <caption className="sr-only">
+                      {ar ? "المشاريع المنشورة بميزانياتها ومبالغها المحصّلة" : "Published projects with budgets, raised totals and targets"}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{ar ? "المشروع والقطاع" : "Project and sector"}</th>
+                        <th scope="col">{dict.common.status}</th>
+                        <th scope="col" className="num">{dict.projects.budget}</th>
+                        <th scope="col" className="num">{dict.projects.raised}</th>
+                        <th scope="col" className="num hidden sm:table-cell">{dict.projects.target}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rest.map((project) => {
+                        const funded = percent(project.raised, project.budget);
+                        return (
+                          <tr key={project.id}>
+                            <td>
+                              <Link
+                                href={`/${locale}/projects/${project.slug}`}
+                                className="font-medium text-ink hover:text-brand-700 hover:underline"
+                              >
+                                {pick(project, "title", locale)}
+                              </Link>
+                              <p className="mt-0.5 text-[11px] text-ink-muted">
+                                {project.sector_name_en ? pick(project, "sector_name", locale) : "—"}
+                                <span aria-hidden="true" className="px-1.5">·</span>
+                                {project.location}
+                              </p>
+                              <div className="mt-2 max-w-[16rem]">
+                                <ProgressBar value={funded} label={`${pick(project, "title", locale)} — ${funded}%`} />
+                              </div>
+                            </td>
+                            <td><StatusPill status={project.status} locale={locale} /></td>
+                            <td className="num text-ink-soft">{formatMoney(project.budget, "USD", locale)}</td>
+                            <td className="num">
+                              <span className="font-medium text-ink">{formatMoney(project.raised, "USD", locale)}</span>
+                              <span className="ms-2 text-[11px] text-ink-muted">{funded}%</span>
+                            </td>
+                            <td className="num hidden text-ink-soft sm:table-cell">
+                              {formatNumber(project.target_beneficiaries, locale)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
               <p className="mt-6 max-w-3xl border-t border-rule pt-4 text-[11px] leading-relaxed text-ink-muted">

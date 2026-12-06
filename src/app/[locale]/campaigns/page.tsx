@@ -155,33 +155,35 @@ export default async function CampaignsPage({
                 <span aria-hidden="true" className="h-px flex-1 bg-rule" />
                 <span className="tabular normal-case tracking-normal text-ink-muted">{completed.length}</span>
               </div>
-              <table className="table-editorial mt-1">
-                <caption className="sr-only">{ar ? "حملات مغلقة ومحصّلاتها" : "Closed appeals and their totals"}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{ar ? "الحملة" : "Appeal"}</th>
-                    <th scope="col">{dict.common.status}</th>
-                    <th scope="col" className="num">{dict.projects.raised}</th>
-                    <th scope="col" className="num">{dict.common.target}</th>
-                    <th scope="col" className="num hidden sm:table-cell">{dict.campaigns.deadline}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {completed.map((campaign) => (
-                    <tr key={campaign.id}>
-                      <td>
-                        <Link href={`/${locale}/campaigns/${campaign.slug}`} className="font-medium text-ink hover:text-brand-700 hover:underline">
-                          {pick(campaign, "title", locale)}
-                        </Link>
-                      </td>
-                      <td><Pill tone="neutral">{dict.campaigns.closed}</Pill></td>
-                      <td className="num">{formatMoney(campaign.raised, "USD", locale)}</td>
-                      <td className="num text-ink-soft">{formatMoney(campaign.target, "USD", locale)}</td>
-                      <td className="num hidden text-ink-soft sm:table-cell">{formatDateShort(campaign.deadline, locale)}</td>
+              <div className="overflow-x-auto">
+                <table className="table-editorial mt-1">
+                  <caption className="sr-only">{ar ? "حملات مغلقة ومحصّلاتها" : "Closed appeals and their totals"}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{ar ? "الحملة" : "Appeal"}</th>
+                      <th scope="col">{dict.common.status}</th>
+                      <th scope="col" className="num">{dict.projects.raised}</th>
+                      <th scope="col" className="num">{dict.common.target}</th>
+                      <th scope="col" className="num hidden sm:table-cell">{dict.campaigns.deadline}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {completed.map((campaign) => (
+                      <tr key={campaign.id}>
+                        <td>
+                          <Link href={`/${locale}/campaigns/${campaign.slug}`} className="font-medium text-ink hover:text-brand-700 hover:underline">
+                            {pick(campaign, "title", locale)}
+                          </Link>
+                        </td>
+                        <td><Pill tone="neutral">{dict.campaigns.closed}</Pill></td>
+                        <td className="num">{formatMoney(campaign.raised, "USD", locale)}</td>
+                        <td className="num text-ink-soft">{formatMoney(campaign.target, "USD", locale)}</td>
+                        <td className="num hidden text-ink-soft sm:table-cell">{formatDateShort(campaign.deadline, locale)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </Container>

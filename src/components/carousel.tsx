@@ -253,7 +253,7 @@ export function HeroCarousel({
           </div>
 
           {autoplay && !paused && (
-            <span className="text-[11px] text-white/45" aria-hidden="true">
+            <span className="text-[11px] text-white/70" aria-hidden="true">
               {locale === "ar" ? "تشغيل تلقائي" : "Autoplay"}
             </span>
           )}

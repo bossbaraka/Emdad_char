@@ -105,12 +105,18 @@ export default async function AboutPage({ params: pendingParams }: { params: Pro
                   <div className="border-t border-rule pt-3">
                     <dt className="text-[11px] text-ink-muted">{ar ? "البريد" : "Email"}</dt>
                     <dd className="mt-0.5">
-                      <a href={`mailto:${org?.email}`} className="link">{org?.email}</a>
+                      {org?.email ? (
+                        <a href={`mailto:${org.email}`} className="link">{org.email}</a>
+                      ) : (
+                        <span className="text-ink-muted">{ar ? "لم يُنشر بعد" : "Not published yet"}</span>
+                      )}
                     </dd>
                   </div>
                   <div className="border-t border-rule pt-3">
                     <dt className="text-[11px] text-ink-muted">{ar ? "الهاتف" : "Phone"}</dt>
-                    <dd className="mt-0.5 tabular text-ink-soft" dir="ltr">{org?.phone}</dd>
+                    <dd className="mt-0.5 tabular text-ink-soft" dir="ltr">
+                      {org?.phone || <span className="font-sans">{ar ? "لم يُنشر بعد" : "Not published yet"}</span>}
+                    </dd>
                   </div>
                 </dl>
                 <p className="mt-5 border-t border-rule pt-4 text-[11px] leading-relaxed text-ink-muted">
@@ -261,7 +267,7 @@ export default async function AboutPage({ params: pendingParams }: { params: Pro
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <p className="kicker text-sky-200">
-                <span className="tabular border-e border-white/25 pe-2.5 me-0.5 text-white/45">05</span>
+                <span className="tabular border-e border-white/25 pe-2.5 me-0.5 text-white/70">05</span>
                 {ar ? "المساءلة" : "Accountability"}
               </p>
               <h2 className="h2 mt-5 text-white">
@@ -302,7 +308,7 @@ export default async function AboutPage({ params: pendingParams }: { params: Pro
                   </div>
                 ))}
               </dl>
-              <p className="mt-6 text-[11px] text-brand-100/55">
+              <p className="mt-6 text-[11px] text-brand-100/70">
                 {ar ? "البيانات المُجمّعة أعلاه: " : "Aggregates above: "}
                 {ar
                   ? `${formatNumber(impact.projects.total, locale)} مشروعًا منشورًا`

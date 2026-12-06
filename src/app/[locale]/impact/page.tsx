@@ -150,34 +150,36 @@ export default async function ImpactPage({ params: pendingParams }: { params: Pr
               </p>
             </div>
             <div className="lg:col-span-8">
-              <table className="table-editorial">
-                <caption className="sr-only">
-                  {ar ? "المستفيدون والمشاريع حسب القطاع" : "Targeted beneficiaries and projects by sector"}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{dict.programs.sector}</th>
-                    <th scope="col" className="num">{dict.nav.projects}</th>
-                    <th scope="col" className="num">{dict.impact.beneficiaries}</th>
-                    <th scope="col" className="w-1/3"><span className="sr-only">{ar ? "التمثيل النسبي" : "Relative scale"}</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {summary.bySector.map((sector) => (
-                    <tr key={sector.slug}>
-                      <td className="font-medium text-ink">{pick(sector, "name", locale)}</td>
-                      <td className="num text-ink-soft">{formatNumber(sector.projects, locale)}</td>
-                      <td className="num">{formatNumber(sector.beneficiaries, locale)}</td>
-                      <td>
-                        <ProgressBar
-                          value={(sector.beneficiaries / maxSector) * 100}
-                          label={`${pick(sector, "name", locale)}: ${sector.beneficiaries}`}
-                        />
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="table-editorial">
+                  <caption className="sr-only">
+                    {ar ? "المستفيدون والمشاريع حسب القطاع" : "Targeted beneficiaries and projects by sector"}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{dict.programs.sector}</th>
+                      <th scope="col" className="num">{dict.nav.projects}</th>
+                      <th scope="col" className="num">{dict.impact.beneficiaries}</th>
+                      <th scope="col" className="w-1/3"><span className="sr-only">{ar ? "التمثيل النسبي" : "Relative scale"}</span></th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {summary.bySector.map((sector) => (
+                      <tr key={sector.slug}>
+                        <td className="font-medium text-ink">{pick(sector, "name", locale)}</td>
+                        <td className="num text-ink-soft">{formatNumber(sector.projects, locale)}</td>
+                        <td className="num">{formatNumber(sector.beneficiaries, locale)}</td>
+                        <td>
+                          <ProgressBar
+                            value={(sector.beneficiaries / maxSector) * 100}
+                            label={`${pick(sector, "name", locale)}: ${sector.beneficiaries}`}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </Container>

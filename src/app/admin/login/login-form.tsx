@@ -32,12 +32,12 @@ export function LoginForm({ errorLabel }: { errorLabel: string }) {
   return (
     <form onSubmit={onSubmit} className="space-y-3" noValidate>
       <div>
-        <label htmlFor="email" className="mb-1 block text-[11px] font-medium text-brand-100/80">Email</label>
-        <input id="email" name="email" type="email" className="w-full border border-white/20 bg-brand-900/40 px-3 py-2 text-[13px] text-white placeholder:text-brand-100/40 focus:border-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-300" required autoComplete="username" dir="ltr" />
+        <label htmlFor="email" className="mb-1 block text-[11px] font-medium text-brand-100/90">Email</label>
+        <input id="email" name="email" type="email" className="w-full border border-white/20 bg-brand-900/40 px-3 py-2 text-[13px] text-white placeholder:text-brand-100/70 focus:border-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200" required autoComplete="username" dir="ltr" />
       </div>
       <div>
-        <label htmlFor="password" className="mb-1 block text-[11px] font-medium text-brand-100/80">Password</label>
-        <input id="password" name="password" type="password" className="w-full border border-white/20 bg-brand-900/40 px-3 py-2 text-[13px] text-white placeholder:text-brand-100/40 focus:border-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-300" required autoComplete="current-password" dir="ltr" />
+        <label htmlFor="password" className="mb-1 block text-[11px] font-medium text-brand-100/90">Password</label>
+        <input id="password" name="password" type="password" className="w-full border border-white/20 bg-brand-900/40 px-3 py-2 text-[13px] text-white placeholder:text-brand-100/70 focus:border-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200" required autoComplete="current-password" dir="ltr" />
       </div>
       {error && (
         <p className="border-s-2 border-rose-600 bg-rose-50 px-3 py-2 text-[12px] text-rose-900" role="alert">

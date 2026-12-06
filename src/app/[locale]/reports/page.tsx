@@ -145,48 +145,50 @@ export default async function ReportsPage({ params: pendingParams }: { params: P
                       </span>
                     </div>
 
-                    <table className="table-editorial mt-3">
-                      <caption className="sr-only">
-                        {ar ? `وثائق سنة ${year}` : `Documents published in ${year}`}
-                      </caption>
-                      <thead>
-                        <tr>
-                          <th scope="col">{ar ? "الوثيقة" : "Document"}</th>
-                          <th scope="col" className="hidden sm:table-cell">{dict.reports.type}</th>
-                          <th scope="col" className="num hidden md:table-cell">{ar ? "التاريخ" : "Date"}</th>
-                          <th scope="col" className="w-28"><span className="sr-only">{dict.reports.download}</span></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {byYear.get(year)!.map((report) => (
-                          <tr key={report.id}>
-                            <td>
-                              <p className="font-medium text-ink">{pick(report, "title", locale)}</p>
-                              {report.project_title_en && (
-                                <p className="mt-0.5 text-[11px] text-ink-muted">
-                                  {pick(report, "project_title", locale)}
-                                </p>
-                              )}
-                            </td>
-                            <td className="hidden sm:table-cell">
-                              <Pill tone="outline">{typeLabel(report.type, locale)}</Pill>
-                            </td>
-                            <td className="num hidden text-ink-soft md:table-cell">
-                              {formatMonth(report.created_at, locale)}
-                            </td>
-                            <td className="text-end">
-                              {report.file_url ? (
-                                <a href={report.file_url} download className="link text-micro">
-                                  {dict.reports.download}
-                                </a>
-                              ) : (
-                                <span className="text-[11px] text-ink-muted">{ar ? "غير متاح" : "Unavailable"}</span>
-                              )}
-                            </td>
+                    <div className="overflow-x-auto">
+                      <table className="table-editorial mt-3">
+                        <caption className="sr-only">
+                          {ar ? `وثائق سنة ${year}` : `Documents published in ${year}`}
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">{ar ? "الوثيقة" : "Document"}</th>
+                            <th scope="col" className="hidden sm:table-cell">{dict.reports.type}</th>
+                            <th scope="col" className="num hidden md:table-cell">{ar ? "التاريخ" : "Date"}</th>
+                            <th scope="col" className="w-28"><span className="sr-only">{dict.reports.download}</span></th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {byYear.get(year)!.map((report) => (
+                            <tr key={report.id}>
+                              <td>
+                                <p className="font-medium text-ink">{pick(report, "title", locale)}</p>
+                                {report.project_title_en && (
+                                  <p className="mt-0.5 text-[11px] text-ink-muted">
+                                    {pick(report, "project_title", locale)}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="hidden sm:table-cell">
+                                <Pill tone="outline">{typeLabel(report.type, locale)}</Pill>
+                              </td>
+                              <td className="num hidden text-ink-soft md:table-cell">
+                                {formatMonth(report.created_at, locale)}
+                              </td>
+                              <td className="text-end">
+                                {report.file_url ? (
+                                  <a href={report.file_url} download className="link text-micro">
+                                    {dict.reports.download}
+                                  </a>
+                                ) : (
+                                  <span className="text-[11px] text-ink-muted">{ar ? "غير متاح" : "Unavailable"}</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </section>
                 ))}
 

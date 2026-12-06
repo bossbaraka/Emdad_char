@@ -66,7 +66,7 @@ export function SiteFooter({
               <LogoMark size="sm" tone="white" />
               <span className="leading-tight">
                 <span className="block font-display text-sm font-semibold text-white">{dict.org.shortName}</span>
-                <span className="mt-0.5 block font-latin text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">
+                <span className="mt-0.5 block font-latin text-[9px] font-semibold uppercase tracking-[0.16em] text-white/70">
                   {dict.org.nameLatin}
                 </span>
               </span>
@@ -76,19 +76,25 @@ export function SiteFooter({
             </p>
             <address className="mt-6 space-y-1.5 text-small not-italic text-brand-100/70">
               <p>{org.address}</p>
-              <p>
-                <a href={`mailto:${org.email}`} className="hover:text-white hover:underline">
-                  {org.email}
-                </a>
-              </p>
-              <p dir="ltr" className="tabular text-start">{org.phone}</p>
+              {org.email ? (
+                <p>
+                  <a href={`mailto:${org.email}`} className="hover:text-white hover:underline">
+                    {org.email}
+                  </a>
+                </p>
+              ) : (
+                <p className="text-brand-100/70">
+                  {ar ? "يُضاف بريد المؤسسة عند اعتماده" : "Contact address pending"}
+                </p>
+              )}
+              {org.phone && <p dir="ltr" className="tabular text-start">{org.phone}</p>}
             </address>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-3 lg:col-span-8">
             {columns.map((col) => (
               <nav key={col.title} aria-label={col.title}>
-                <h2 className="text-kicker font-semibold uppercase text-white/50">{col.title}</h2>
+                <h2 className="text-kicker font-semibold uppercase text-white/70">{col.title}</h2>
                 <ul className="mt-4 space-y-2.5">
                   {col.links.map((link) => (
                     <li key={link.href + link.label}>
@@ -108,14 +114,14 @@ export function SiteFooter({
 
         {/* Standing statement — the same in both languages, by design. */}
         <div className="mt-12 border-t border-white/15 pt-6">
-          <p className="max-w-3xl text-[11px] leading-relaxed text-brand-100/55">
+          <p className="max-w-3xl text-[11px] leading-relaxed text-brand-100/70">
             {ar
               ? "تُنشَر في هذه البوابة أرقامٌ تُحسَب من سجلات التبرعات المؤكدة ومن الإنفاق المُطابَق مع الفواتير. وحيث لا يكون الرقم موثّقًا، تُصرَّح الصفحة بذلك بدل عرضه كنتيجة. والصور المستخدمة موثّقة المصدر في صفحة مصادر الصور، ولا تُعد دليلًا على تنفيذ نشاط بعينه."
               : "Figures on this site are computed from confirmed donation records and from expenditure reconciled against receipts. Where a figure is not yet verified, the page states that rather than presenting it as a result. Photographs are credited on the image credits page and do not document a specific programme activity."}
           </p>
         </div>
 
-        <div className="mt-6 flex flex-col gap-4 border-t border-white/15 pt-6 text-[11px] text-brand-100/55 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-4 border-t border-white/15 pt-6 text-[11px] text-brand-100/70 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {dict.org.name}.
           </p>
@@ -131,7 +137,7 @@ export function SiteFooter({
             </Link>
             <Link
               href="/admin"
-              className="text-brand-100/40 underline-offset-4 hover:text-white hover:underline"
+              className="text-brand-100/70 underline-offset-4 hover:text-white hover:underline"
               rel="nofollow"
             >
               {ar ? "دخول الموظفين" : "Staff access"}
