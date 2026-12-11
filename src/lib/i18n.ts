@@ -149,7 +149,7 @@ export const dictionaries = {
     },
     donate: {
       title: "Make a donation",
-      subtitle: "Secure processing by Stripe. You will receive an email receipt.",
+      subtitle: "Choose an official donation destination from the links published by the foundation.",
       amount: "Donation amount",
       custom: "Custom amount",
       frequency: "Frequency",
@@ -181,9 +181,9 @@ export const dictionaries = {
       pendingBody: "We are awaiting confirmation from the payment provider. This page will update automatically.",
       failedTitle: "Payment was not completed",
       failedBody: "The payment provider did not confirm this donation. You can safely try again.",
-      devModeTitle: "Test mode",
+      devModeTitle: "Donation methods are being updated",
       devModeBody:
-        "Stripe is not configured in this environment. Your donation has been recorded as pending and will be finalized by a verified webhook event.",
+        "The foundation has not published an approved donation link yet. Please contact the team for current giving information.",
     },
     impact: {
       title: "Impact & transparency",
@@ -488,7 +488,7 @@ export const dictionaries = {
     },
     donate: {
       title: "تقديم تبرّع",
-      subtitle: "معالجة آمنة عبر Stripe، وستتلقى إيصالًا بالبريد الإلكتروني.",
+      subtitle: "اختر وجهة التبرع الرسمية من الروابط التي تنشرها المؤسسة.",
       amount: "مبلغ التبرع",
       custom: "مبلغ مخصص",
       frequency: "التكرار",
@@ -519,9 +519,9 @@ export const dictionaries = {
       pendingBody: "بانتظار تأكيد مزوّد الدفع. ستُحدَّث هذه الصفحة تلقائيًا.",
       failedTitle: "لم يكتمل الدفع",
       failedBody: "لم يؤكد مزوّد الدفع هذا التبرع. يمكنك المحاولة مرة أخرى بأمان.",
-      devModeTitle: "وضع الاختبار",
+      devModeTitle: "يجري تحديث طرق التبرع",
       devModeBody:
-        "لم تُفعَّل Stripe في هذه البيئة. سُجّل تبرعك كقيد الانتظار وسيُستكمل عبر حدث ويب هوك موثّق.",
+        "لم تنشر المؤسسة رابط تبرع معتمدًا بعد. يرجى التواصل مع الفريق لمعرفة طرق التبرع الحالية.",
     },
     impact: {
       title: "الأثر والشفافية",
