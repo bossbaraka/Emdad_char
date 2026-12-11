@@ -13,12 +13,12 @@ export async function generateMetadata({ params: pendingParams }: { params: Prom
 
 const content = {
   en: [
-    ["What we collect", "We collect only the information needed to process a donation, respond to an inquiry or manage a volunteer application: name, email address, phone number and — where required by payment providers — a billing country. We do not store card numbers or CVV codes at any time."],
-    ["How we use it", "Donation data is used to issue a receipt, reconcile the transaction against organizational records and, where you have agreed, to keep you informed about our work. Inquiry data is used solely to respond to your message."],
+    ["What we collect", "We collect only the information needed to respond to an inquiry or manage a volunteer application: name, email address and phone number. When you follow an external donation link, any information you submit is handled by that destination under its own privacy notice. This website does not collect or store card numbers or CVV codes."],
+    ["How we use it", "Inquiry data is used solely to respond to your message. Existing donation records are retained for accounting and regulatory purposes. Donations made through an external destination are handled by that destination and may not be automatically recorded on this website."],
     ["Beneficiary data", "Records relating to people receiving assistance are held separately, with access restricted to authorized staff. They are never published in identifiable form. Only anonymous aggregate statistics are public."],
     ["Data retention", "Donation records are retained for the period required by charitable and tax regulations. Inquiry and volunteer records are reviewed annually and deleted when no longer needed."],
     ["Your rights", "You may request access to, correction of, or deletion of the personal information we hold about you by writing to {EMAIL}. We respond within 30 days."],
-    ["Transfers and processors", "Payments are processed by Stripe. Email delivery and hosting are handled by contracted processors under data-processing agreements."],
+    ["Transfers and processors", "When you open an external donation link, you move to the destination organisation or platform. Information you enter there is governed by its privacy notice. Email delivery and this website's hosting are handled by contracted processors under data-processing agreements."],
   ],
   ar: [
     ["ما نجمع", "نجمع فقط المعلومات اللازمة لمعالجة تبرع أو الرد على استفسار أو إدارة طلب تطوّع: الاسم والبريد الإلكتروني ورقم الهاتف، وبلد الفوترة عند الحاجة لدى مزوّد الدفع. لا نخزّن أرقام البطاقات أو رموز التحقق في أي وقت."],
@@ -26,7 +26,7 @@ const content = {
     ["بيانات المستفيدين", "تُحفظ سجلات الأشخاص الذين يتلقون المساعدة بشكل منفصل، ويقتصر الوصول إليها على الموظفين المصرّح لهم، ولا تُنشر أبدًا بشكل يمكن التعرف فيه على أصحابها. وتُنشر الإحصاءات الإجمالية المجهولة فقط."],
     ["الاحتفاظ بالبيانات", "تُحفظ سجلات التبرعات للمدة التي تتطلبها اللوائح الخيرية والضريبية. وتُراجع سجلات الاستفسارات والتطوّع سنويًا وتُحذف عند عدم الحاجة إليها."],
     ["حقوقك", "يحق لك طلب الوصول إلى المعلومات الشخصية التي نحتفظ بها عنك أو تصحيحها أو حذفها عبر الكتابة إلى {EMAIL}، ونرد خلال 30 يومًا."],
-    ["النقل والمعالجون", "تُعالَج المدفوعات عبر Stripe، ويُدار البريد الإلكتروني والاستضافة بواسطة معالجين متعاقدين وفق اتفاقيات معالجة البيانات."],
+    ["النقل والمعالجون", "عند فتح رابط تبرع خارجي، تنتقل إلى موقع الجهة أو المنصة المشغّلة، وتخضع المعلومات التي تدخلها لسياسة الخصوصية الخاصة بها. يُدار البريد الإلكتروني واستضافة هذا الموقع بواسطة معالجين متعاقدين وفق اتفاقيات معالجة البيانات."],
   ],
 };
 

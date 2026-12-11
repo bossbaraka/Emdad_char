@@ -144,7 +144,7 @@ src/
     [locale]/            Public site (ar | en), RTL/LTR aware
     admin/               Internal platform (English UI, separate shell)
     api/
-      donations/         Public donation intent + status
+      donations/         Retired public submission endpoint (410); official link hub is under [locale]/donate
       webhooks/stripe/   The only path that confirms money
       admin/             Authenticated, permission-checked mutations
       auth/              Login, logout
@@ -194,17 +194,15 @@ by a `sessions` table with an 8-hour expiry that is checked on every read. Passw
 Login is rate limited per IP, and failed attempts are audited. The authenticator performs the same work whether
 or not the account exists, to blunt user enumeration.
 
-**Payments.** A donation and a payment are different rows.
+**Payments and donation links.** The public donation form and new Stripe checkout flow have been retired. The
+public donation page is now a link hub configured in `src/lib/donation-links.ts`; only verified HTTPS destinations
+are rendered. The list is intentionally empty until the organisation supplies approved URLs. The retired
+`POST /api/donations` endpoint returns `410` and does not create new donation or payment records.
 
-- A donation is created `PENDING` by the public API. Its amount is validated by Zod, and the project/campaign is
-  re-read server-side — the client's numbers are a request, never a fact.
-- Only `POST /api/webhooks/stripe` can move a donation to `SUCCEEDED`. The redirect URL never does.
-- The signature is verified over the **raw body** before parsing, using an explicit implementation of Stripe's
-  `t=…,v1=…` HMAC scheme with a 5-minute tolerance and timing-safe comparison
-  (`src/modules/payments/signature.ts`). Verification depends only on the webhook secret, never the API key.
-- Every event ID is claimed against a `UNIQUE` constraint. A redelivered event is acknowledged and ignored, so
-  the project's raised total is incremented exactly once.
-- `applyPaymentSucceeded` is itself idempotent: a donation already `SUCCEEDED` is not re-credited.
+The legacy payment ledger and signed Stripe webhook remain available only to reconcile payments already in flight
+or historical records. A donation and a payment remain separate rows. Webhook signatures are checked over the raw
+body using a timing-safe comparison, event IDs are unique, and applying a successful payment is idempotent. The
+webhook redirect alone never marks a payment successful.
 
 **Beneficiary privacy.** Identifiable records require `beneficiaries.view`, and opening the section writes an
 audit entry. Free-text case notes additionally require `beneficiaries.update`; without it the column renders as
@@ -236,46 +234,18 @@ validation. `npm run test:webhook` drives the live HTTP path end to end.
 
 ---
 
-## Donations and Stripe
+## Donation link hub and historical payment reconciliation
 
-`STRIPE_SECRET_KEY` empty means **deferred mode**: donations are recorded and left `PENDING` with a clear
-on-screen explanation, and the rest of the platform works normally. That is the state of this checkout.
+The public route `/{locale}/donate` is a premium bilingual donation link hub, not a card-entry form. Configure
+approved methods in `src/lib/donation-links.ts`. Each method contains Arabic and English labels, descriptive copy,
+an HTTPS destination URL, and an icon key (`bank`, `paypal`, `card`, `wallet`, or `link`). Invalid and empty URLs
+are filtered out. Do not publish placeholder URLs or unverified account details. Until at least one approved link
+is configured, the page shows a clear contact option instead of a non-working payment button.
 
-To enable live processing, set in `.env`:
-
-```
-STRIPE_SECRET_KEY="sk_test_…"
-STRIPE_WEBHOOK_SECRET="whsec_…"
-APP_URL="https://your-public-host.example"
-```
-
-`APP_URL` is the authoritative origin used in Checkout success and cancel URLs. The donation API creates a
-hosted Stripe Checkout session from the server-validated amount; card data never touches this application.
-A stable idempotency key prevents repeated submissions from creating duplicate donations or Checkout sessions.
-
-Point a Stripe webhook endpoint at `/api/webhooks/stripe` and enable:
-
-- `checkout.session.completed`
-- `checkout.session.async_payment_failed`
-- `checkout.session.expired`
-- `payment_intent.succeeded`
-- `payment_intent.payment_failed`
-- `charge.refunded`
-
-Payment success is accepted only when the provider amount and currency match the stored donation. Payment
-states move forward rather than regressing on delayed events. Refunds are cumulative, may be partial, are
-recorded against provider event IDs, and reduce project/campaign/public raised totals by the net retained amount.
-
-**Production prerequisite:** Stripe account eligibility for the organization's jurisdiction and entity type must
-be confirmed before go-live. This has not been verified here and cannot be verified from code.
-
-Receipt delivery uses the notification adapter and is tracked separately from payment state. A confirmed donation
-records `receipt_sent_at` only after the adapter reports delivery; failures set `receipt_attempted_at` while leaving
-`receipt_sent = 0`, and the admin donation table shows the result as Sent, Queued, Failed — retry, or No address.
-A later `checkout.session.completed` event retries an undelivered receipt without touching the money record.
-Configure a production email adapter before relying on receipts; the default adapter only logs.
-
----
+The public `POST /api/donations` endpoint is retired and returns `410`; it cannot create a new donation or Stripe
+Checkout session. Existing donation/payment rows and the signed Stripe webhook are retained for reconciliation of
+legacy payments already in flight and historical records. New external-link donations are not automatically
+recorded in this site's ledger, so public totals should not imply otherwise.
 
 ## Imagery and attribution
 
@@ -334,8 +304,8 @@ donations on every webhook, so the headline number cannot drift from the ledger.
   gating (`content.approve`) is enforced.
 - **Admin create/edit screens** cover projects, programmes and campaigns. Reports, partners, media metadata and
   user administration are list views; those records are created through the API or the seed.
-- **Without a payment provider** the donation is recorded as pending and the donor is taken to the status page
-  with its reference. Nothing is ever shown as confirmed on a redirect alone.
+- **External donation links** are maintained in `src/lib/donation-links.ts`; donations made outside the site are not
+  automatically written to the local ledger.
 - The public beneficiary application portal is deliberately out of scope, but `beneficiaries` is a normal domain
   module with no admin-only coupling, so a portal can be layered on it.
 
@@ -345,9 +315,9 @@ donations on every webhook, so the headline number cannot drift from the ledger.
    The start command applies the idempotent SQLite schema before launching Next.js.
 2. Set `NOTIFICATIONS_EMAIL` for operational notices and `NEXT_PUBLIC_SITE_URL` to the public origin —
    without it `metadataBase` stays unset (Next falls back to the request host for social previews) rather than
-   publishing a placeholder domain. Stripe is optional: set `STRIPE_SECRET_KEY` and
-   `STRIPE_WEBHOOK_SECRET` only when enabling live payments. Never commit `.env`. `AUTH_SECRET` remains in the
-   example env file but is not currently read by the application.
+   publishing a placeholder domain. Public donation links are configured in `src/lib/donation-links.ts`.
+   Stripe secrets are retained only for reconciling legacy webhook events; they do not enable public checkout.
+   Never commit `.env`. `AUTH_SECRET` remains in the example env file but is not currently read by the application.
 3. Put `data/emdad.db` on a persistent volume and back up nightly with `sqlite3 data/emdad.db ".backup …"`
    (WAL mode is enabled; use `.backup`, not a file copy).
 4. Restrict `/admin` at the proxy to known networks if possible, and keep the audit log exported off-host.
@@ -368,9 +338,10 @@ two containers writing the same SQLite file will corrupt it — and back the fil
 
 The app creates the schema on startup but intentionally does not seed production with demo records. The
 `npm run db:seed` command creates demo content and demo logins; it **refuses to run** when `NODE_ENV=production`
-unless `SEED_DEMO=1` is set, and should only ever be used on an isolated demonstration instance. Configure real
-payment keys in Render only if Stripe is being enabled. Render's free plan can also spin down an idle service; a slow first response after
-inactivity is expected and is different from a failed deployment.
+unless `SEED_DEMO=1` is set, and should only ever be used on an isolated demonstration instance. Configure
+Stripe secrets only if legacy webhook reconciliation is required; they do not enable public checkout. Render's free
+plan can also spin down an idle service; a slow first response after inactivity is expected and is different from
+a failed deployment.
 
 ---
 

@@ -1,10 +1,5 @@
-@import "@fontsource/ibm-plex-sans-arabic/400.css";
-@import "@fontsource/ibm-plex-sans-arabic/500.css";
-@import "@fontsource/ibm-plex-sans-arabic/600.css";
-@import "@fontsource/ibm-plex-sans-arabic/700.css";
-@import "@fontsource-variable/ibm-plex-sans/index.css";
-@import "@fontsource/montserrat/500.css";
-@import "@fontsource/montserrat/600.css";
+@import "@fontsource-variable/readex-pro";
+@import "@fontsource-variable/onest";
 
 @tailwind base;
 @tailwind components;
@@ -26,13 +21,14 @@
 
 @layer base {
   :root {
-    --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "IBM Plex Sans Arabic", "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-latin: "Montserrat", "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+    /* Readex Pro supplies the Arabic glyphs; Onest gives Latin copy a less generic, editorial voice. */
+    --font-sans: "Onest Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Onest Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-latin: "Onest Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
     --rule: #dcd8ce;
     --rule-cool: #d6dee7;
     /* Tabular figures for every monetary and beneficiary figure on the site. */
-    --num: "IBM Plex Sans Variable", "IBM Plex Sans Arabic", ui-sans-serif, sans-serif;
+    --num: "Onest Variable", "Readex Pro Variable", ui-sans-serif, sans-serif;
   }
 
   html {
