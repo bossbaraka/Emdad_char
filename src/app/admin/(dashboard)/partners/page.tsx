@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminPartnersPage() {
   const user = await requireUser();
   if (!can(user, "partners.manage")) return <Denied />;
-  const partners = listPartners();
+  const partners = await listPartners();
   const undocumented = partners.filter((p) => !p.website).length;
 
   return (

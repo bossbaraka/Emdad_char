@@ -45,7 +45,7 @@ export default async function ProjectsPage({
   const dict = getDictionary(locale);
   const ar = locale === "ar";
 
-  const sectors = listSectors();
+  const sectors = await listSectors();
   const sector = searchParams.sector && searchParams.sector !== "all" ? searchParams.sector : undefined;
   const status = searchParams.status && searchParams.status !== "all" ? searchParams.status : undefined;
 

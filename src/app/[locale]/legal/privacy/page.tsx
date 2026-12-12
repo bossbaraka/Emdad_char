@@ -35,7 +35,7 @@ export default async function PrivacyPage({ params: pendingParams }: { params: P
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const org = getOrganization();
+  const org = await getOrganization();
   const contactEmail = org?.email || (ar ? "بريد المؤسسة في صفحة التواصل" : "the address on the contact page");
   const sections = content[locale].map(([title, body]) => [title, body.replace("{EMAIL}", contactEmail)] as const);
 

@@ -19,7 +19,7 @@ export default async function AdminContentPage() {
   const user = await requireUser();
   if (!can(user, "content.update") && !can(user, "content.create")) return <Denied />;
 
-  const articles = listAllArticles();
+  const articles = await listAllArticles();
   const pending = articles.filter((a) => a.status === "PENDING");
   const incomplete = articles.filter((a) => !a.body_en || !a.body_ar);
 

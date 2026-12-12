@@ -39,7 +39,7 @@ export default async function PartnersPage({ params: pendingParams }: { params: 
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const partners = listPartners();
+  const partners = await listPartners();
 
   const categories = Array.from(new Set(partners.map((p) => p.category)));
 

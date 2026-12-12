@@ -30,7 +30,7 @@ export default async function AdminOverviewPage() {
   const campaigns = listAllCampaigns();
   const stats = donationStats();
   const beneficiaries = aggregateBeneficiaryStats();
-  const pending = listPendingArticles();
+  const pending = await listPendingArticles();
   const audits = listAudit(8);
   const inquiries = await listInquiries(5);
 

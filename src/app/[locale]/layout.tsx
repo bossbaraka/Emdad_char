@@ -37,7 +37,7 @@ export default async function LocaleLayout({
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
   const dict = getDictionary(locale);
-  const org = getOrganization();
+  const org = await getOrganization();
 
   return (
     <div lang={locale} dir={direction(locale)} className="flex min-h-screen flex-col">

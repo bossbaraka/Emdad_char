@@ -48,7 +48,7 @@ export default async function HomePage({
 
   const campaigns = listActiveCampaigns(3);
   const programs = listPublishedPrograms();
-  const articles = listPublishedArticles().slice(0, 4);
+  const articles = (await listPublishedArticles()).slice(0, 4);
   const projects = listPublishedProjects();
   const impact = impactSummary();
   const reports = listPublicReports().slice(0, 4);

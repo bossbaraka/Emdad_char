@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
-  const article = getArticleBySlug(params.slug);
+  const article = await getArticleBySlug(params.slug);
   if (!article) return {};
   return {
     title: pick(article, "title", locale),
@@ -34,10 +34,10 @@ export default async function ArticlePage({ params: pendingParams }: { params: P
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const article = getArticleBySlug(params.slug);
+  const article = await getArticleBySlug(params.slug);
   if (!article) notFound();
 
-  const related = listPublishedArticles()
+  const related = (await listPublishedArticles())
     .filter((a) => a.id !== article.id && a.category === article.category)
     .slice(0, 3);
   const paragraphs = pick(article, "body", locale).split(/\n\n+/).filter(Boolean);

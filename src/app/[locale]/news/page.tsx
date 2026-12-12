@@ -40,9 +40,9 @@ export default async function NewsPage({
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const categories = listCategories();
+  const categories = await listCategories();
   const active = searchParams.category ?? "all";
-  const articles = listPublishedArticles(active);
+  const articles = await listPublishedArticles(active);
   const [lead, ...rest] = articles;
 
   return (
