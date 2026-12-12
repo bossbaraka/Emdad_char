@@ -7,6 +7,7 @@
 - Schema currently contains 24 application tables; RLS is enabled on all 24.
 - A repeatable, transaction-protected runner is available as `npm run db:migrate:postgres`; it records its own applied version and serializes concurrent runs.
 - No SQLite records have been copied.
+- A PostgreSQL pool/query/transaction adapter and parameter-binding tests are now in place as migration foundations.
 - The Next.js application still runs on SQLite (`better-sqlite3`). **The app is not connected to Supabase yet.** Do not set `DATABASE_URL` and expect the application to use PostgreSQL.
 
 ## Security model
