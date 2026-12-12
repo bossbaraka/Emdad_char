@@ -15,7 +15,7 @@ const dateOnly = (iso: string | null) => (iso ? iso.slice(0, 10) : "");
 export default async function EditProjectPage({ params: pendingParams }: { params: Promise<{ id: string }> }) {
   const params = await pendingParams;
   const user = await requireUser();
-  const project = getProjectById(params.id);
+  const project = await getProjectById(params.id);
   if (!can(user, "projects.update")) return <Denied />;
   if (!project) notFound();
 

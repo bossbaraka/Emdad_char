@@ -67,15 +67,14 @@ export default async function AdminDonationsPage({
   const donations = status && status !== "all" ? all.filter((d) => d.status === status) : all;
   const stats = donationStats();
 
-  const spendProjects = can(user, "projects.verify_spend")
-    ? listAllProjects().map((project) => ({
+  const allProjects = can(user, "projects.verify_spend") ? await listAllProjects() : [];
+  const spendProjects = allProjects.map((project) => ({
         id: project.id,
         title_en: project.title_en,
         title_ar: project.title_ar,
         spent: project.spent,
         verified_spent: project.verified_spent,
-      }))
-    : [];
+      }));
 
   const unverifiedSpend = spendProjects.filter((p) => p.spent > 0 && p.verified_spent !== 1).length;
   const receiptFailures = all.filter(

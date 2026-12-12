@@ -9,7 +9,7 @@ export async function PATCH(request: Request, { params: pendingParams }: { param
   const params = await pendingParams;
   try {
     const user = await requirePermission("projects.update");
-    const existing = getProjectById(params.id);
+    const existing = await getProjectById(params.id);
     if (!existing) throw notFound("Project");
 
     const body = await request.json().catch(() => null);
@@ -36,7 +36,7 @@ export async function PATCH(request: Request, { params: pendingParams }: { param
       patch.published = input.published ? 1 : 0;
     }
 
-    updateProject(params.id, patch as any);
+    await updateProject(params.id, patch as any);
     recordAudit({
       userId: user.id, userEmail: user.email, action: "project.updated", entity: "project",
       entityId: params.id, details: patch,
@@ -51,14 +51,14 @@ export async function DELETE(_request: Request, { params: pendingParams }: { par
   const params = await pendingParams;
   try {
     const user = await requirePermission("projects.update");
-    if (!getProjectById(params.id)) throw notFound("Project");
+    if (!await getProjectById(params.id)) throw notFound("Project");
     const donations = (await import("@/lib/db")).db
       .prepare(`SELECT COUNT(*) AS c FROM donations WHERE project_id = ?`)
       .get(params.id) as { c: number };
     if (donations.c > 0) {
       throw new AppError("CONFLICT", "This project has donation records and cannot be deleted; archive it instead.", 409);
     }
-    deleteProject(params.id);
+    await deleteProject(params.id);
     recordAudit({ userId: user.id, userEmail: user.email, action: "project.deleted", entity: "project", entityId: params.id });
     return Response.json({ ok: true });
   } catch (error) {

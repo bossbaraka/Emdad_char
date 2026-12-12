@@ -10,11 +10,11 @@ export async function PATCH(request: Request, { params: pendingParams }: { param
   const params = await pendingParams;
   try {
     const user = await requirePermission("projects.verify_spend");
-    if (!getProjectById(params.id)) throw notFound("Project");
+    if (!await getProjectById(params.id)) throw notFound("Project");
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", "A valid non-negative amount is required", 422);
 
-    verifyProjectSpend(params.id, parsed.data.spent);
+    await verifyProjectSpend(params.id, parsed.data.spent);
     recordAudit({
       userId: user.id,
       userEmail: user.email,

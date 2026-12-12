@@ -9,7 +9,7 @@ import { ArrowRight } from "@/components/icons";
 import { listActiveCampaigns } from "@/modules/campaigns/service";
 import { listPublishedPrograms } from "@/modules/programs/service";
 import { listPublishedArticles } from "@/modules/content/service";
-import { listPublishedProjects } from "@/modules/projects/service";
+import { listPublishedProjects, type ProjectWithMeta } from "@/modules/projects/service";
 import { impactSummary } from "@/modules/reports/service";
 import { listPublicReports } from "@/modules/reports/service";
 
@@ -49,7 +49,7 @@ export default async function HomePage({
   const campaigns = await listActiveCampaigns(3);
   const programs = await listPublishedPrograms();
   const articles = (await listPublishedArticles()).slice(0, 4);
-  const projects = listPublishedProjects();
+  const projects = await listPublishedProjects();
   const impact = impactSummary();
   const reports = listPublicReports().slice(0, 4);
 
@@ -625,7 +625,7 @@ function FeaturedOperation({
   locale,
   dict,
 }: {
-  project: ReturnType<typeof listPublishedProjects>[number];
+  project: ProjectWithMeta;
   locale: "ar" | "en";
   dict: ReturnType<typeof getDictionary>;
 }) {

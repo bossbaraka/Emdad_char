@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminOverviewPage() {
   const user = await requireUser();
 
-  const projects = listAllProjects();
+  const projects = await listAllProjects();
   const programs = await listAllPrograms();
   const campaigns = await listAllCampaigns();
   const stats = donationStats();

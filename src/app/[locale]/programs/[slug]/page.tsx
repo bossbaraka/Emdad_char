@@ -27,7 +27,7 @@ export default async function ProgramDetailPage({ params: pendingParams }: { par
   const ar = locale === "ar";
   const program = await getProgramBySlug(params.slug);
   if (!program) notFound();
-  const projects = listProjectsByProgram(program.id);
+  const projects = await listProjectsByProgram(program.id);
 
   // Objectives are stored as a single sentence list; split without losing the
   // Arabic full stop.

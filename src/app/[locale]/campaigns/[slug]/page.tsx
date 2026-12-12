@@ -35,7 +35,7 @@ export default async function CampaignDetailPage({ params: pendingParams }: { pa
   const ar = locale === "ar";
   const campaign = await getCampaignBySlug(params.slug);
   if (!campaign) notFound();
-  const project = campaign.project_id ? getProjectById(campaign.project_id) : undefined;
+  const project = campaign.project_id ? await getProjectById(campaign.project_id) : undefined;
   const funded = percent(campaign.raised, campaign.target);
   const days = daysLeft(campaign.deadline);
   const active = campaign.status === "ACTIVE";
