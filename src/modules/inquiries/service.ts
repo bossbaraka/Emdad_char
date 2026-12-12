@@ -1,23 +1,25 @@
-import { db, cuid, nowIso } from "@/lib/db";
+import { cuid, nowIso } from "@/lib/db";
+import { many, one, run } from "@/lib/data-access";
 
 export interface InquiryRow {
   id: string; type: string; name: string; email: string;
   subject: string; message: string; status: string; created_at: string;
 }
 
-export function createInquiry(input: Omit<InquiryRow, "id" | "status" | "created_at">) {
+export async function createInquiry(input: Omit<InquiryRow, "id" | "status" | "created_at">): Promise<string> {
   const id = cuid("inq_");
-  db.prepare(
+  await run(
     `INSERT INTO inquiries (id, type, name, email, subject, message, status, created_at)
      VALUES (?, ?, ?, ?, ?, ?, 'NEW', ?)`,
-  ).run(id, input.type, input.name, input.email, input.subject, input.message, nowIso());
+    [id, input.type, input.name, input.email, input.subject, input.message, nowIso()],
+  );
   return id;
 }
 
-export function listInquiries(limit = 100): InquiryRow[] {
-  return db.prepare(`SELECT * FROM inquiries ORDER BY created_at DESC LIMIT ?`).all(limit) as InquiryRow[];
+export async function listInquiries(limit = 100): Promise<InquiryRow[]> {
+  return await many(`SELECT * FROM inquiries ORDER BY created_at DESC LIMIT ?`, [limit]) as unknown as InquiryRow[];
 }
 
-export function updateInquiryStatus(id: string, status: string) {
-  return db.prepare(`UPDATE inquiries SET status = ? WHERE id = ?`).run(status, id).changes > 0;
+export async function updateInquiryStatus(id: string, status: string): Promise<boolean> {
+  return (await run(`UPDATE inquiries SET status = ? WHERE id = ?`, [status, id])).changes > 0;
 }

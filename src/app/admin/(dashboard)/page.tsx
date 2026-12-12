@@ -32,7 +32,7 @@ export default async function AdminOverviewPage() {
   const beneficiaries = aggregateBeneficiaryStats();
   const pending = listPendingArticles();
   const audits = listAudit(8);
-  const inquiries = listInquiries(5);
+  const inquiries = await listInquiries(5);
 
   const activeProjects = projects.filter((p) => p.status === "ACTIVE");
   const spendAwaiting = projects.filter((p) => p.spent > 0 && p.verified_spent !== 1);

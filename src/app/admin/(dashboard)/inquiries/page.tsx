@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminInquiriesPage() {
   const user = await requireUser();
   if (!can(user, "inquiries.manage")) return <Denied />;
-  const inquiries = listInquiries();
+  const inquiries = await listInquiries();
   const open = inquiries.filter((i) => i.status !== "RESOLVED" && i.status !== "CLOSED");
 
   return (

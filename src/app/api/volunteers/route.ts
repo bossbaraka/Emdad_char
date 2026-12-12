@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid input", 422);
     }
-    const id = createVolunteer(parsed.data);
+    const id = await createVolunteer(parsed.data);
     return Response.json({ ok: true, id }, { status: 201 });
   } catch (error) {
     return errorResponse(error);
