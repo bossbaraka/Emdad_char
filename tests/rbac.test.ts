@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { db, nowIso } from "@/lib/db";
-import { seedRbac, createUser, findUserByEmail, permissionsForRole, toSessionUser, can, authenticate, createSession, resolveSession } from "@/modules/identity/service";
+import { seedRbac, createUser, findUserByEmail, permissionsForRole, toSessionUser, can, authenticate, createSession, resolveSession, destroySession } from "@/modules/identity/service";
 import { PERMISSIONS } from "@/modules/identity/permissions";
 
 describe("role-based access control", () => {
@@ -64,7 +64,21 @@ describe("role-based access control", () => {
     const session = createSession(user.id);
     expect(resolveSession(session.id)?.email).toBe("editor@test.org");
 
-    db.prepare("UPDATE sessions SET expires_at = ? WHERE id = ?").run(new Date(Date.now() - 1000).toISOString(), session.id);
+    const stored = db.prepare("SELECT id FROM sessions WHERE user_id = ?").get(user.id) as { id: string };
+    expect(stored.id).not.toBe(session.id);
+    db.prepare("UPDATE sessions SET expires_at = ? WHERE id = ?").run(new Date(Date.now() - 1000).toISOString(), stored.id);
+    expect(resolveSession(session.id)).toBeNull();
+  });
+
+  it("stores only a digest of the opaque session token and supports revocation", async () => {
+    await makeUsers();
+    const user = findUserByEmail("editor@test.org")!;
+    const session = createSession(user.id);
+    const stored = db.prepare("SELECT id FROM sessions WHERE user_id = ?").get(user.id) as { id: string };
+    expect(session.id).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(stored.id).not.toBe(session.id);
+    expect(resolveSession(session.id)?.id).toBe(user.id);
+    destroySession(session.id);
     expect(resolveSession(session.id)).toBeNull();
   });
 
