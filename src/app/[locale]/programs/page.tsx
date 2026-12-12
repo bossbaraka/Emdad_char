@@ -37,7 +37,7 @@ export default async function ProgramsPage({
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const programs = listPublishedPrograms();
+  const programs = await listPublishedPrograms();
   const projects = listPublishedProjects();
 
   return (

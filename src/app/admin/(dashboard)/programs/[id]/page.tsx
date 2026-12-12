@@ -12,7 +12,7 @@ export default async function EditProgramPage({ params: pendingParams }: { param
   const params = await pendingParams;
   const user = await requireUser();
   if (!can(user, "programs.manage")) return <Denied />;
-  const program = getProgramById(params.id);
+  const program = await getProgramById(params.id);
   if (!program) notFound();
 
   const sectors = await listSectors();

@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
-  const program = getProgramBySlug(params.slug);
+  const program = await getProgramBySlug(params.slug);
   if (!program) return {};
   return { title: pick(program, "title", locale), description: pick(program, "desc", locale).slice(0, 160) };
 }
@@ -25,7 +25,7 @@ export default async function ProgramDetailPage({ params: pendingParams }: { par
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const program = getProgramBySlug(params.slug);
+  const program = await getProgramBySlug(params.slug);
   if (!program) notFound();
   const projects = listProjectsByProgram(program.id);
 

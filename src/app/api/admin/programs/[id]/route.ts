@@ -9,7 +9,7 @@ export async function PATCH(request: Request, { params: pendingParams }: { param
   const params = await pendingParams;
   try {
     const user = await requirePermission("programs.manage");
-    if (!getProgramById(params.id)) throw notFound("Program");
+    if (!await getProgramById(params.id)) throw notFound("Program");
 
     const parsed = programSchema.partial().safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid program", 422);
@@ -29,7 +29,7 @@ export async function PATCH(request: Request, { params: pendingParams }: { param
       patch.published = input.published ? 1 : 0;
     }
 
-    updateProgram(params.id, patch as any);
+    await updateProgram(params.id, patch as any);
     recordAudit({ userId: user.id, userEmail: user.email, action: "program.updated", entity: "program", entityId: params.id, details: patch });
     return Response.json({ ok: true });
   } catch (error) {
@@ -41,8 +41,8 @@ export async function DELETE(_request: Request, { params: pendingParams }: { par
   const params = await pendingParams;
   try {
     const user = await requirePermission("programs.manage");
-    if (!getProgramById(params.id)) throw notFound("Program");
-    deleteProgram(params.id);
+    if (!await getProgramById(params.id)) throw notFound("Program");
+    await deleteProgram(params.id);
     recordAudit({ userId: user.id, userEmail: user.email, action: "program.deleted", entity: "program", entityId: params.id });
     return Response.json({ ok: true });
   } catch (error) {

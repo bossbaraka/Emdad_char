@@ -8,7 +8,7 @@ export async function PATCH(request: Request, { params: pendingParams }: { param
   const params = await pendingParams;
   try {
     const user = await requirePermission("campaigns.manage");
-    if (!getCampaignById(params.id)) throw notFound("Campaign");
+    if (!await getCampaignById(params.id)) throw notFound("Campaign");
 
     const parsed = campaignSchema.partial().safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid campaign", 422);
@@ -25,7 +25,7 @@ export async function PATCH(request: Request, { params: pendingParams }: { param
     if (input.projectId !== undefined) patch.project_id = input.projectId || null;
     if (input.imageUrl !== undefined) patch.image_url = input.imageUrl || null;
 
-    updateCampaign(params.id, patch as any);
+    await updateCampaign(params.id, patch as any);
     recordAudit({ userId: user.id, userEmail: user.email, action: "campaign.updated", entity: "campaign", entityId: params.id, details: patch });
     return Response.json({ ok: true });
   } catch (error) {
@@ -37,11 +37,11 @@ export async function DELETE(_request: Request, { params: pendingParams }: { par
   const params = await pendingParams;
   try {
     const user = await requirePermission("campaigns.manage");
-    if (!getCampaignById(params.id)) throw notFound("Campaign");
+    if (!await getCampaignById(params.id)) throw notFound("Campaign");
     const { db } = await import("@/lib/db");
     const linked = db.prepare("SELECT COUNT(*) AS c FROM donations WHERE campaign_id = ?").get(params.id) as { c: number };
     if (linked.c > 0) throw new AppError("CONFLICT", "This campaign has donations and cannot be deleted; archive it instead.", 409);
-    deleteCampaign(params.id);
+    await deleteCampaign(params.id);
     recordAudit({ userId: user.id, userEmail: user.email, action: "campaign.deleted", entity: "campaign", entityId: params.id });
     return Response.json({ ok: true });
   } catch (error) {

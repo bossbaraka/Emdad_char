@@ -46,8 +46,8 @@ export default async function HomePage({
   const dict = getDictionary(locale);
   const ar = locale === "ar";
 
-  const campaigns = listActiveCampaigns(3);
-  const programs = listPublishedPrograms();
+  const campaigns = await listActiveCampaigns(3);
+  const programs = await listPublishedPrograms();
   const articles = (await listPublishedArticles()).slice(0, 4);
   const projects = listPublishedProjects();
   const impact = impactSummary();

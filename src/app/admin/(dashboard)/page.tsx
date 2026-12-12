@@ -26,8 +26,8 @@ export default async function AdminOverviewPage() {
   const user = await requireUser();
 
   const projects = listAllProjects();
-  const programs = listAllPrograms();
-  const campaigns = listAllCampaigns();
+  const programs = await listAllPrograms();
+  const campaigns = await listAllCampaigns();
   const stats = donationStats();
   const beneficiaries = aggregateBeneficiaryStats();
   const pending = await listPendingArticles();

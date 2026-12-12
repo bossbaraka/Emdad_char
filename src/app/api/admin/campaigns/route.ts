@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid campaign", 422);
     const input = parsed.data;
 
-    const id = createCampaign({
+    const id = await createCampaign({
       title_en: input.titleEn,
       title_ar: input.titleAr,
       desc_en: input.descEn,

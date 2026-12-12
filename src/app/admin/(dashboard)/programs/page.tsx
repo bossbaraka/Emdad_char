@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminProgramsPage() {
   const user = await requireUser();
   if (!can(user, "programs.manage")) return <Denied />;
-  const programs = listAllPrograms();
+  const programs = await listAllPrograms();
   const published = programs.filter((p) => p.published).length;
 
   return (

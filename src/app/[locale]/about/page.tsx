@@ -23,7 +23,7 @@ export default async function AboutPage({ params: pendingParams }: { params: Pro
   const dict = getDictionary(locale);
   const ar = locale === "ar";
   const org = await getOrganization();
-  const programs = listPublishedPrograms();
+  const programs = await listPublishedPrograms();
   const sectors = await listSectors();
   const projects = listPublishedProjects();
   const impact = impactSummary();

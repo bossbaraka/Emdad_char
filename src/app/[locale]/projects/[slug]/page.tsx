@@ -48,7 +48,7 @@ export default async function ProjectDetailPage({ params: pendingParams }: { par
 
   const activities = listProjectActivities(project.id);
   const reports = listProjectReports(project.id);
-  const campaigns = getCampaignsForProject(project.id);
+  const campaigns = await getCampaignsForProject(project.id);
   const funded = percent(project.raised, project.budget);
 
   return (

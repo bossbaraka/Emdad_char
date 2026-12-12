@@ -20,6 +20,7 @@ export default async function EditProjectPage({ params: pendingParams }: { param
   if (!project) notFound();
 
   const sectors = await listSectors();
+  const programs = await listProgramsForSelect();
 
   return (
     <AdminShell
@@ -31,7 +32,7 @@ export default async function EditProjectPage({ params: pendingParams }: { param
       <ProjectForm
         canPublish={can(user, "projects.publish")}
         sectors={sectors.map((s) => ({ id: s.id, name_en: s.name_en }))}
-        programs={listProgramsForSelect()}
+        programs={programs}
         initial={{
           id: project.id,
           titleEn: project.title_en,

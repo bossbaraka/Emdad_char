@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid program", 422);
     const input = parsed.data;
 
-    const id = createProgram({
+    const id = await createProgram({
       title_en: input.titleEn,
       title_ar: input.titleAr,
       desc_en: input.descEn,

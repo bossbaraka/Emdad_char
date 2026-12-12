@@ -27,7 +27,7 @@ export default async function GetInvolvedPage({ params: pendingParams }: { param
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const campaigns = listActiveCampaigns(2);
+  const campaigns = await listActiveCampaigns(2);
 
   return (
     <>

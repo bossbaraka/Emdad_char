@@ -13,7 +13,7 @@ export default async function EditCampaignPage({ params: pendingParams }: { para
   const params = await pendingParams;
   const user = await requireUser();
   if (!can(user, "campaigns.manage")) return <Denied />;
-  const campaign = getCampaignById(params.id);
+  const campaign = await getCampaignById(params.id);
   if (!campaign) notFound();
 
   return (
