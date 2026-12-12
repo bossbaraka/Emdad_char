@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminReportsPage() {
   const user = await requireUser();
   if (!can(user, "reports.manage")) return <Denied />;
-  const reports = listAllReports();
+  const reports = await listAllReports();
   const published = reports.filter((r) => r.published);
 
   return (

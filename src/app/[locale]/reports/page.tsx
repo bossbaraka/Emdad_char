@@ -47,7 +47,7 @@ export default async function ReportsPage({ params: pendingParams }: { params: P
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const reports = listPublicReports();
+  const reports = await listPublicReports();
 
   // Group by year of publication, newest first — the way an archive is browsed.
   const byYear = new Map<string, typeof reports>();

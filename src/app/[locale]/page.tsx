@@ -50,8 +50,8 @@ export default async function HomePage({
   const programs = await listPublishedPrograms();
   const articles = (await listPublishedArticles()).slice(0, 4);
   const projects = await listPublishedProjects();
-  const impact = impactSummary();
-  const reports = listPublicReports().slice(0, 4);
+  const impact = await impactSummary();
+  const reports = (await listPublicReports()).slice(0, 4);
 
   const leadCampaign = campaigns[0];
   const featuredProject = projects.find((p) => p.image_url) ?? projects[0];

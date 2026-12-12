@@ -26,7 +26,7 @@ export default async function AboutPage({ params: pendingParams }: { params: Pro
   const programs = await listPublishedPrograms();
   const sectors = await listSectors();
   const projects = await listPublishedProjects();
-  const impact = impactSummary();
+  const impact = await impactSummary();
 
   // Field presence, derived from published project geography rather than a
   // hand-maintained list of place names.
