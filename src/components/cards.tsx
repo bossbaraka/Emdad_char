@@ -214,19 +214,28 @@ export function CampaignRecord({
   const href = `/${locale}/campaigns/${campaign.slug}`;
 
   return (
-    <article className="group flex flex-col border-t border-rule pt-6">
-      <div className="flex items-center justify-between gap-3">
-        <Pill tone={active ? "success" : "neutral"}>
-          {active ? (locale === "ar" ? "حملة مفتوحة" : "Open appeal") : dict.campaigns.closed}
-        </Pill>
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/5 bg-white shadow-[0_18px_50px_-38px_rgba(20,40,30,.38)] transition-shadow duration-300 hover:shadow-[0_24px_60px_-35px_rgba(20,40,30,.32)]">
+      <Link href={href} className="relative block aspect-[16/9] overflow-hidden bg-[#F3E8D4]">
+        {campaign.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={campaign.image_url} alt="" className="photo h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
+        ) : (
+          <span aria-hidden="true" className="campaign-art block h-full w-full" />
+        )}
+        <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
+        <span className="absolute bottom-3 start-3">
+          <Pill tone={active ? "success" : "neutral"}>
+            {active ? (locale === "ar" ? "حملة مفتوحة" : "Open appeal") : dict.campaigns.closed}
+          </Pill>
+        </span>
         {active && days !== null && (
-          <span className="tabular text-micro text-ink-muted">
+          <span className="absolute bottom-3 end-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold text-ink">
             {days > 0 ? dict.common.daysLeft.replace("{{days}}", String(days)) : dict.campaigns.closed}
           </span>
         )}
-      </div>
-
-      <h3 className="mt-3 h3">
+      </Link>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <h3 className="h3">
         <Link href={href} className="hover:text-brand-700">
           {pick(campaign, "title", locale)}
         </Link>
@@ -257,6 +266,7 @@ export function CampaignRecord({
           className="mt-3"
           label={`${dict.campaigns.raisedOf} ${raised}% — ${pick(campaign, "title", locale)}`}
         />
+      </div>
       </div>
     </article>
   );

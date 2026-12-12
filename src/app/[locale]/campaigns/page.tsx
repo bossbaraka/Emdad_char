@@ -35,7 +35,7 @@ export default async function CampaignsPage({
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const campaigns = listPublicCampaigns();
+  const campaigns = await listPublicCampaigns();
   const active = campaigns.filter((c) => c.status === "ACTIVE");
   const completed = campaigns.filter((c) => c.status !== "ACTIVE");
 

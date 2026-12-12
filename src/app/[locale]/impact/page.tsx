@@ -34,9 +34,9 @@ export default async function ImpactPage({ params: pendingParams }: { params: Pr
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const summary = impactSummary();
-  const rows = transparencyTable();
-  const reports = listPublicReports();
+  const summary = await impactSummary();
+  const rows = await transparencyTable();
+  const reports = await listPublicReports();
   const maxSector = Math.max(1, ...summary.bySector.map((s) => s.beneficiaries));
 
   const spendVerified = rows.filter((r) => r.verified_spent === 1);

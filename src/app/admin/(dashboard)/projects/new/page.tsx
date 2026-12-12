@@ -11,12 +11,15 @@ export default async function NewProjectPage() {
   const user = await requireUser();
   if (!can(user, "projects.create")) return <Denied />;
 
+  const sectors = await listSectors();
+  const programs = await listProgramsForSelect();
+
   return (
     <AdminShell user={user} current="/admin/projects" title="New project" subtitle="Create a humanitarian intervention">
       <ProjectForm
         canPublish={can(user, "projects.publish")}
-        sectors={listSectors().map((s) => ({ id: s.id, name_en: s.name_en }))}
-        programs={listProgramsForSelect()}
+        sectors={sectors.map((s) => ({ id: s.id, name_en: s.name_en }))}
+        programs={programs}
         initial={{
           titleEn: "", titleAr: "", descEn: "", descAr: "",
           sectorId: "", programId: "", location: "Gaza", startDate: "", endDate: "",

@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       throw new AppError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid input", 422);
     }
-    const id = createInquiry(parsed.data);
+    const id = await createInquiry(parsed.data);
     void internalInquiryNotice(parsed.data.subject, parsed.data.email);
     return Response.json({ ok: true, id }, { status: 201 });
   } catch (error) {

@@ -9,7 +9,7 @@ import { ArrowRight } from "@/components/icons";
 import { listActiveCampaigns } from "@/modules/campaigns/service";
 import { listPublishedPrograms } from "@/modules/programs/service";
 import { listPublishedArticles } from "@/modules/content/service";
-import { listPublishedProjects } from "@/modules/projects/service";
+import { listPublishedProjects, type ProjectWithMeta } from "@/modules/projects/service";
 import { impactSummary } from "@/modules/reports/service";
 import { listPublicReports } from "@/modules/reports/service";
 
@@ -46,12 +46,12 @@ export default async function HomePage({
   const dict = getDictionary(locale);
   const ar = locale === "ar";
 
-  const campaigns = listActiveCampaigns(3);
-  const programs = listPublishedPrograms();
-  const articles = listPublishedArticles().slice(0, 4);
-  const projects = listPublishedProjects();
-  const impact = impactSummary();
-  const reports = listPublicReports().slice(0, 4);
+  const campaigns = await listActiveCampaigns(3);
+  const programs = await listPublishedPrograms();
+  const articles = (await listPublishedArticles()).slice(0, 4);
+  const projects = await listPublishedProjects();
+  const impact = await impactSummary();
+  const reports = (await listPublicReports()).slice(0, 4);
 
   const leadCampaign = campaigns[0];
   const featuredProject = projects.find((p) => p.image_url) ?? projects[0];
@@ -62,10 +62,22 @@ export default async function HomePage({
   return (
     <>
       {/* ================================ HERO ================================ */}
-      <section className="relative bg-brand-900 text-white" data-surface="dark">
-        <div className="relative grid lg:grid-cols-12">
+      <section className="home-hero relative isolate overflow-hidden bg-[#F8F5EE] text-ink">
+        <div aria-hidden="true" className="hero-orb hero-orb-sun" />
+        <div aria-hidden="true" className="hero-orb hero-orb-mint" />
+        <div className="relative mx-auto max-w-content px-5 pb-12 pt-5 sm:px-8 sm:pb-16 lg:px-10 lg:pb-20">
+          <div className="mb-7 flex items-center justify-between gap-4 border-b border-ink/10 pb-4">
+            <p className="kicker !text-brand-700">
+              <span className="inline-block h-2 w-2 rounded-full bg-[#27B978]" />
+              {ar ? "إغاثة بكرامة، وأثر يُوثّق" : "Relief with dignity. Impact you can trace."}
+            </p>
+            <span className="hidden rounded-full border border-ink/10 bg-white/70 px-3 py-1 text-[11px] font-medium text-ink-soft sm:inline-flex">
+              {ar ? "مؤسسة إمداد الخير" : "Emdad Al-Khair Foundation"}
+            </span>
+          </div>
+          <div className="relative grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Photography: a real, credited documentary image, cropped tall. */}
-          <div className="relative h-[46vh] min-h-[320px] lg:col-span-7 lg:h-auto lg:min-h-[620px]">
+          <div className="relative h-[48vh] min-h-[340px] lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:h-[min(68vh,700px)] lg:min-h-[570px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/media/gaza/displacement-khan-younis.jpg"
@@ -74,34 +86,47 @@ export default async function HomePage({
                   ? "أب من غزة وأطفاله على طريق النزوح وقد حُمّلت متعلقات الأسرة على عربة صغيرة."
                   : "A father from Gaza and his children travel a displacement road, the family's belongings loaded onto a small trailer."
               }
-              className="photo absolute inset-0 h-full w-full object-cover"
+              className="photo hero-photo absolute inset-0 h-full w-full object-cover"
             />
-            {/* A single bottom-weighted scrim, only deep enough for the caption. */}
-            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-brand-900/90 to-transparent" />
-            <p className="absolute inset-x-5 bottom-4 text-[11px] leading-snug text-white/70 sm:inset-x-8 lg:inset-x-10">
+            <span aria-hidden="true" className="absolute -end-3 top-10 h-16 w-16 rounded-full border-[10px] border-[#F1B84B]/80 sm:end-3 sm:h-20 sm:w-20" />
+            <span aria-hidden="true" className="absolute -start-3 bottom-20 h-4 w-4 rounded-full bg-[#27B978] ring-8 ring-white/60" />
+            <figure className="absolute end-3 top-8 z-10 w-[34%] max-w-[210px] overflow-hidden rounded-2xl border-4 border-white bg-white shadow-[0_18px_45px_-20px_rgba(12,30,24,.45)] sm:end-8 sm:top-12 sm:rounded-3xl sm:border-[6px]">
+              {/* Existing, independently credited field photograph; no synthetic or stock imagery. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/media/gaza/food-access-rubble.jpg"
+                alt={ar ? "طفلة في غزة تسير وسط الأنقاض حاملة وعاءً." : "A girl in Gaza walks among damaged buildings carrying a container."}
+                className="aspect-[4/5] w-full object-cover"
+                loading="eager"
+              />
+              <figcaption className="px-2 py-1 text-center text-[9px] font-medium text-ink-muted sm:text-[10px]">
+                {ar ? "غزة · توثيق ميداني" : "Gaza · Field photograph"}
+              </figcaption>
+            </figure>
+            <p className="absolute inset-x-4 bottom-4 w-fit rounded-full bg-white/90 px-3 py-1.5 text-[10px] leading-snug text-ink sm:inset-x-8 sm:text-[11px]">
               {ar ? "غزة، ٢٠٢٥ · صورة موثّقة المصدر" : "Gaza, 2025 · Credited documentary photograph"}
               <span aria-hidden="true" className="px-1.5">·</span>
-              <Link href={`/${locale}/image-credits`} className="underline decoration-white/30 underline-offset-2 hover:text-white">
+              <Link href={`/${locale}/image-credits`} className="font-semibold underline decoration-ink/30 underline-offset-2 hover:text-brand-700">
                 {ar ? "المصدر والترخيص" : "Source and licence"}
               </Link>
             </p>
           </div>
 
           {/* Briefing panel. */}
-          <div className="relative flex flex-col justify-between border-t border-white/15 bg-brand-800 px-5 pb-10 pt-10 sm:px-8 lg:col-span-5 lg:border-s lg:border-t-0 lg:px-10 lg:pb-12 lg:pt-14">
+          <div className="relative z-10 flex flex-col justify-between px-1 pb-4 pt-2 sm:px-4 lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:py-8">
             <div>
-              <p className="kicker text-sky-200">
-                <span className="tabular border-e border-white/25 pe-2.5 me-0.5 text-white/45">
+              <p className="kicker text-brand-700">
+                <span className="tabular border-e border-ink/15 pe-2.5 me-0.5 text-clay-500">
                   {ar ? "غزة" : "GAZA"}
                 </span>
                 {ar ? "استجابة إنسانية مستمرة" : "Continuous humanitarian response"}
               </p>
 
-              <h1 className="mt-6 font-display text-[2rem] font-semibold leading-[1.12] tracking-tight text-white sm:text-[2.5rem] lg:text-[2.35rem] xl:text-[2.75rem]">
+              <h1 className="mt-6 max-w-[12ch] font-display text-[2.65rem] font-semibold leading-[1.03] tracking-[-0.045em] text-ink sm:text-[3.6rem] lg:text-[3.8rem] xl:text-[4.5rem]">
                 {dict.home.heroTitle}
               </h1>
 
-              <p className="mt-5 max-w-md text-small leading-relaxed text-brand-100/80">
+              <p className="mt-5 max-w-md text-base leading-relaxed text-ink-soft sm:text-lg">
                 {dict.home.heroSub}
               </p>
             </div>
@@ -109,19 +134,19 @@ export default async function HomePage({
             <div className="mt-10">
               {/* Live appeal: the operating fact, stated as a record. */}
               {leadCampaign && (
-                <div className="border-y border-white/20 py-4">
-                  <p className="text-kicker font-semibold uppercase text-sky-200">
+                <div className="mt-8 rounded-2xl border border-ink/10 bg-white/75 p-4 shadow-[0_14px_45px_-32px_rgba(20,40,30,.35)] sm:p-5">
+                  <p className="text-kicker font-semibold uppercase text-brand-700">
                     {ar ? "حملة مفتوحة الآن" : "Open appeal"}
                   </p>
-                  <p className="mt-2 font-display text-h4 font-semibold text-white">
+                  <p className="mt-2 font-display text-h4 font-semibold text-ink">
                     <Link href={`/${locale}/campaigns/${leadCampaign.slug}`} className="hover:underline">
                       {pick(leadCampaign, "title", locale)}
                     </Link>
                   </p>
-                  <div className="mt-3 flex items-baseline justify-between gap-3 text-micro text-brand-100/75">
-                    <span className="tabular font-semibold text-white">
+                  <div className="mt-3 flex items-baseline justify-between gap-3 text-micro text-ink-muted">
+                    <span className="tabular font-semibold text-ink">
                       {formatMoney(leadCampaign.raised, "USD", locale)}
-                      <span className="ps-1 font-normal text-brand-100/60">
+                      <span className="ps-1 font-normal text-ink-muted">
                         / {formatMoney(leadCampaign.target, "USD", locale)}
                       </span>
                     </span>
@@ -129,7 +154,6 @@ export default async function HomePage({
                   </div>
                   <ProgressBar
                     value={leadRaised}
-                    tone="light"
                     className="mt-2"
                     label={`${pick(leadCampaign, "title", locale)} — ${leadRaised}%`}
                   />
@@ -137,10 +161,10 @@ export default async function HomePage({
               )}
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link href={`/${locale}/donate`} className="btn-invert">
+                <Link href={`/${locale}/donate`} className="btn-primary">
                   {dict.home.heroCta}
                 </Link>
-                <Link href={`/${locale}/programs`} className="btn-on-dark">
+                <Link href={`/${locale}/programs`} className="btn-secondary">
                   {dict.home.heroSecondary}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </Link>
@@ -149,8 +173,9 @@ export default async function HomePage({
           </div>
         </div>
 
+        </div>
         {/* Four figures, on one rule, with their basis. */}
-        <div className="border-t border-white/15">
+        <div className="border-t border-ink/10">
           <Container>
             <dl className="grid grid-cols-2 lg:grid-cols-4">
               {[
@@ -179,12 +204,12 @@ export default async function HomePage({
                   key={item.label}
                   className={[
                     "px-0 py-6 sm:px-6",
-                    i > 0 ? "border-white/15 lg:border-s" : "",
-                    i === 1 ? "border-s border-white/15 ps-5" : "",
-                    i === 3 ? "border-s border-white/15 ps-5" : "",
+                    i > 0 ? "border-ink/10 lg:border-s" : "",
+                    i === 1 ? "border-s border-ink/10 ps-5" : "",
+                    i === 3 ? "border-s border-ink/10 ps-5" : "",
                   ].join(" ")}
                 >
-                  <Stat value={item.value} label={item.label} basis={item.basis} tone="dark" />
+                  <Stat value={item.value} label={item.label} basis={item.basis} />
                 </div>
               ))}
             </dl>
@@ -600,7 +625,7 @@ function FeaturedOperation({
   locale,
   dict,
 }: {
-  project: ReturnType<typeof listPublishedProjects>[number];
+  project: ProjectWithMeta;
   locale: "ar" | "en";
   dict: ReturnType<typeof getDictionary>;
 }) {

@@ -12,14 +12,16 @@ export default async function EditProgramPage({ params: pendingParams }: { param
   const params = await pendingParams;
   const user = await requireUser();
   if (!can(user, "programs.manage")) return <Denied />;
-  const program = getProgramById(params.id);
+  const program = await getProgramById(params.id);
   if (!program) notFound();
+
+  const sectors = await listSectors();
 
   return (
     <AdminShell user={user} current="/admin/programs" title={program.title_en} subtitle={`${program.status.toLowerCase()} · ${program.published ? "published" : "not public"}`}>
       <ProgramForm
         canPublish={can(user, "projects.publish")}
-        sectors={listSectors().map((s) => ({ id: s.id, name_en: s.name_en }))}
+        sectors={sectors.map((s) => ({ id: s.id, name_en: s.name_en }))}
         initial={{
           id: program.id,
           titleEn: program.title_en,

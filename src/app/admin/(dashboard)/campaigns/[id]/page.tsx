@@ -13,13 +13,14 @@ export default async function EditCampaignPage({ params: pendingParams }: { para
   const params = await pendingParams;
   const user = await requireUser();
   if (!can(user, "campaigns.manage")) return <Denied />;
-  const campaign = getCampaignById(params.id);
+  const campaign = await getCampaignById(params.id);
   if (!campaign) notFound();
+  const projects = await listAllProjects();
 
   return (
     <AdminShell user={user} current="/admin/campaigns" title={campaign.title_en} subtitle={`${campaign.status.toLowerCase()} · raised ${formatMoney(campaign.raised, "USD", "en")} of ${formatMoney(campaign.target, "USD", "en")}`}>
       <CampaignForm
-        projects={listAllProjects().map((p) => ({ id: p.id, title_en: p.title_en }))}
+        projects={projects.map((p) => ({ id: p.id, title_en: p.title_en }))}
         initial={{
           id: campaign.id,
           titleEn: campaign.title_en,

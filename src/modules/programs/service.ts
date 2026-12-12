@@ -1,11 +1,9 @@
-import { db, cuid, nowIso, slugify } from "@/lib/db";
+import { cuid, nowIso, slugify } from "@/lib/db";
+import { many, one, run } from "@/lib/data-access";
 import type { ProgramRow } from "@/lib/types";
 
 export interface ProgramWithCount extends ProgramRow {
-  project_count: number;
-  sector_slug: string | null;
-  sector_name_en: string | null;
-  sector_name_ar: string | null;
+  project_count: number; sector_slug: string | null; sector_name_en: string | null; sector_name_ar: string | null;
 }
 
 const selectWithJoins = `
@@ -14,54 +12,41 @@ const selectWithJoins = `
   FROM programs p LEFT JOIN sectors s ON s.id = p.sector_id
 `;
 
-export function listPublishedPrograms(): ProgramWithCount[] {
-  return db.prepare(`${selectWithJoins} WHERE p.published = 1 ORDER BY p.created_at DESC`).all() as ProgramWithCount[];
+export async function listPublishedPrograms(): Promise<ProgramWithCount[]> {
+  return await many(`${selectWithJoins} WHERE p.published = 1 ORDER BY p.created_at DESC`) as unknown as ProgramWithCount[];
 }
-
-export function listAllPrograms(): ProgramWithCount[] {
-  return db.prepare(`${selectWithJoins} ORDER BY p.created_at DESC`).all() as ProgramWithCount[];
+export async function listAllPrograms(): Promise<ProgramWithCount[]> {
+  return await many(`${selectWithJoins} ORDER BY p.created_at DESC`) as unknown as ProgramWithCount[];
 }
-
-export function getProgramBySlug(slug: string, publishedOnly = true): ProgramWithCount | undefined {
-  const sql = publishedOnly
-    ? `${selectWithJoins} WHERE p.slug = ? AND p.published = 1`
-    : `${selectWithJoins} WHERE p.slug = ?`;
-  return db.prepare(sql).get(slug) as ProgramWithCount | undefined;
+export async function getProgramBySlug(slug: string, publishedOnly = true): Promise<ProgramWithCount | undefined> {
+  const sql = publishedOnly ? `${selectWithJoins} WHERE p.slug = ? AND p.published = 1` : `${selectWithJoins} WHERE p.slug = ?`;
+  return await one(sql, [slug]) as unknown as ProgramWithCount | undefined;
 }
-
-export function getProgramById(id: string): ProgramWithCount | undefined {
-  return db.prepare(`${selectWithJoins} WHERE p.id = ?`).get(id) as ProgramWithCount | undefined;
+export async function getProgramById(id: string): Promise<ProgramWithCount | undefined> {
+  return await one(`${selectWithJoins} WHERE p.id = ?`, [id]) as unknown as ProgramWithCount | undefined;
 }
-
-export function listProgramsForSelect() {
-  return db.prepare(`SELECT id, title_en, title_ar, published FROM programs ORDER BY title_en`).all() as {
-    id: string; title_en: string; title_ar: string; published: number;
-  }[];
+export async function listProgramsForSelect(): Promise<Array<{ id: string; title_en: string; title_ar: string; published: number }>> {
+  return await many(`SELECT id, title_en, title_ar, published FROM programs ORDER BY title_en`) as unknown as Array<{ id: string; title_en: string; title_ar: string; published: number }>;
 }
-
-export function createProgram(input: Omit<ProgramRow, "id" | "slug" | "created_at" | "updated_at">) {
+export async function createProgram(input: Omit<ProgramRow, "id" | "slug" | "created_at" | "updated_at">): Promise<string> {
   const id = cuid("prg_");
   const slug = slugify(input.title_en) + "-" + id.slice(-4);
-  db.prepare(
-    `INSERT INTO programs (id, slug, title_en, title_ar, desc_en, desc_ar, objectives_en, objectives_ar, sector_id, status, published, created_at, updated_at)
+  const now = nowIso();
+  await run(`INSERT INTO programs (id, slug, title_en, title_ar, desc_en, desc_ar, objectives_en, objectives_ar, sector_id, status, published, created_at, updated_at)
      VALUES (@id, @slug, @title_en, @title_ar, @desc_en, @desc_ar, @objectives_en, @objectives_ar, @sector_id, @status, @published, @created_at, @updated_at)`,
-  ).run({ ...input, id, slug, created_at: nowIso(), updated_at: nowIso() });
+    { ...input, id, slug, created_at: now, updated_at: now });
   return id;
 }
-
-export function updateProgram(id: string, input: Partial<Omit<ProgramRow, "id" | "slug" | "created_at">>) {
-  const current = getProgramById(id);
+export async function updateProgram(id: string, input: Partial<Omit<ProgramRow, "id" | "slug" | "created_at">>): Promise<boolean> {
+  const current = await getProgramById(id);
   if (!current) return false;
   const merged = { ...current, ...input, updated_at: nowIso() };
-  db.prepare(
-    `UPDATE programs SET title_en=@title_en, title_ar=@title_ar, desc_en=@desc_en, desc_ar=@desc_ar,
+  await run(`UPDATE programs SET title_en=@title_en, title_ar=@title_ar, desc_en=@desc_en, desc_ar=@desc_ar,
      objectives_en=@objectives_en, objectives_ar=@objectives_ar, sector_id=@sector_id, status=@status,
-     published=@published, updated_at=@updated_at WHERE id=@id`,
-  ).run(merged);
+     published=@published, updated_at=@updated_at WHERE id=@id`, merged);
   return true;
 }
-
-export function deleteProgram(id: string) {
-  db.prepare(`UPDATE projects SET program_id = NULL WHERE program_id = ?`).run(id);
-  return db.prepare(`DELETE FROM programs WHERE id = ?`).run(id).changes > 0;
+export async function deleteProgram(id: string): Promise<boolean> {
+  await run(`UPDATE projects SET program_id = NULL WHERE program_id = ?`, [id]);
+  return (await run(`DELETE FROM programs WHERE id = ?`, [id])).changes > 0;
 }

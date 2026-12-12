@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { db, cuid, nowIso } from "@/lib/db";
 import type { SessionUser, UserRow } from "@/lib/types";
 import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS, ROLES } from "./permissions";
@@ -51,35 +52,38 @@ export function can(user: SessionUser | null | undefined, permission: Permission
   return !!user && user.permissions.includes(permission);
 }
 
+function sessionDigest(token: string): string {
+  return createHash("sha256").update(token, "utf8").digest("hex");
+}
+
+/** Issue an opaque, cryptographically random bearer token; persist only its digest. */
 export function createSession(userId: string): { id: string; expiresAt: string } {
-  const id = cuid("ses_");
+  const id = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS).toISOString();
   db.prepare(`INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)`).run(
-    id, userId, expiresAt, nowIso(),
+    sessionDigest(id), userId, expiresAt, nowIso(),
   );
   return { id, expiresAt };
 }
 
 export function resolveSession(sessionId: string | undefined | null): SessionUser | null {
-  if (!sessionId) return null;
+  if (!sessionId || sessionId.length > 128) return null;
+  const digest = sessionDigest(sessionId);
   const row = db
-    .prepare(
-      `SELECT s.user_id, s.expires_at FROM sessions s WHERE s.id = ?`,
-    )
-    .get(sessionId) as { user_id: string; expires_at: string } | undefined;
+    .prepare(`SELECT s.id, s.user_id, s.expires_at, u.active FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`)
+    .get(digest) as { id: string; user_id: string; expires_at: string; active: number } | undefined;
   if (!row) return null;
-  if (new Date(row.expires_at).getTime() < Date.now()) {
-    db.prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionId);
+  if (new Date(row.expires_at).getTime() <= Date.now() || row.active !== 1) {
+    db.prepare(`DELETE FROM sessions WHERE id = ?`).run(digest);
     return null;
   }
   const user = findUserById(row.user_id);
-  if (!user || user.active !== 1) return null;
-  return toSessionUser(user);
+  return user && user.active === 1 ? toSessionUser(user) : null;
 }
 
 export function destroySession(sessionId: string | undefined | null) {
-  if (!sessionId) return;
-  db.prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionId);
+  if (!sessionId || sessionId.length > 128) return;
+  db.prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionDigest(sessionId));
 }
 
 export function purgeExpiredSessions() {

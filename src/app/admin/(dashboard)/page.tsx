@@ -25,14 +25,14 @@ export const dynamic = "force-dynamic";
 export default async function AdminOverviewPage() {
   const user = await requireUser();
 
-  const projects = listAllProjects();
-  const programs = listAllPrograms();
-  const campaigns = listAllCampaigns();
+  const projects = await listAllProjects();
+  const programs = await listAllPrograms();
+  const campaigns = await listAllCampaigns();
   const stats = donationStats();
-  const beneficiaries = aggregateBeneficiaryStats();
-  const pending = listPendingArticles();
+  const beneficiaries = await aggregateBeneficiaryStats();
+  const pending = await listPendingArticles();
   const audits = listAudit(8);
-  const inquiries = listInquiries(5);
+  const inquiries = await listInquiries(5);
 
   const activeProjects = projects.filter((p) => p.status === "ACTIVE");
   const spendAwaiting = projects.filter((p) => p.spent > 0 && p.verified_spent !== 1);

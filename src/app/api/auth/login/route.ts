@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { AppError, errorResponse } from "@/lib/errors";
 import { loginSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/rate-limit";
@@ -16,9 +17,17 @@ export async function POST(request: Request) {
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) throw new AppError("VALIDATION_ERROR", "Invalid credentials", 422);
 
+    // Also limit by normalized account identifier so forged/changing IP headers
+    // cannot remove the per-account bound. Hash the key to avoid retaining email
+    // addresses in the limiter's in-memory map.
+    const accountKey = createHash("sha256").update(parsed.data.email.trim().toLowerCase()).digest("hex");
+    if (!rateLimit(`login-account:${accountKey}`, 10, 15 * 60_000).ok) {
+      throw new AppError("RATE_LIMITED", "Too many attempts. Please try again later.", 429);
+    }
+
     const user = await authenticate(parsed.data.email, parsed.data.password);
     if (!user) {
-      recordAudit({ action: "auth.login.failed", entity: "user", details: { email: parsed.data.email }, ip });
+      recordAudit({ action: "auth.login.failed", entity: "user", details: { accountKey }, ip });
       throw new AppError("INVALID_CREDENTIALS", "Invalid email or password", 401);
     }
 

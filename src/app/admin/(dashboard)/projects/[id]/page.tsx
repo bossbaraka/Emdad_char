@@ -15,9 +15,12 @@ const dateOnly = (iso: string | null) => (iso ? iso.slice(0, 10) : "");
 export default async function EditProjectPage({ params: pendingParams }: { params: Promise<{ id: string }> }) {
   const params = await pendingParams;
   const user = await requireUser();
-  const project = getProjectById(params.id);
+  const project = await getProjectById(params.id);
   if (!can(user, "projects.update")) return <Denied />;
   if (!project) notFound();
+
+  const sectors = await listSectors();
+  const programs = await listProgramsForSelect();
 
   return (
     <AdminShell
@@ -28,8 +31,8 @@ export default async function EditProjectPage({ params: pendingParams }: { param
     >
       <ProjectForm
         canPublish={can(user, "projects.publish")}
-        sectors={listSectors().map((s) => ({ id: s.id, name_en: s.name_en }))}
-        programs={listProgramsForSelect()}
+        sectors={sectors.map((s) => ({ id: s.id, name_en: s.name_en }))}
+        programs={programs}
         initial={{
           id: project.id,
           titleEn: project.title_en,

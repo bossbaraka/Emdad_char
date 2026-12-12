@@ -13,7 +13,8 @@
     "db:seed": "node db/seed.mjs",
     "db:reset": "node db/reset.mjs && node db/migrate.mjs && node db/seed.mjs",
     "test": "vitest run",
-    "test:webhook": "node scripts/test-webhook.mjs"
+    "test:webhook": "node scripts/test-webhook.mjs",
+    "db:migrate:postgres": "node db/migrate-postgres.mjs"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.2",
@@ -23,6 +24,7 @@
     "clsx": "^2.1.1",
     "jose": "^5.9.6",
     "next": "^15.5.29",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "stripe": "^17.5.0",
@@ -34,6 +36,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^6.3.1",

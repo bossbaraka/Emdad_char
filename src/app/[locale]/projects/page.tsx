@@ -5,7 +5,7 @@ import { getDictionary } from "@/lib/i18n";
 import { formatMoney, formatNumber, percent } from "@/lib/money";
 import { Container, PageHeader, Breadcrumb, ProgressBar, EmptyState } from "@/components/ui";
 import { StatusPill } from "@/components/cards";
-import { listPublishedProjects } from "@/modules/projects/service";
+import { listPublishedProjects, type ProjectWithMeta } from "@/modules/projects/service";
 import { listSectors } from "@/modules/organization/service";
 import { cn } from "@/lib/cn";
 
@@ -45,11 +45,11 @@ export default async function ProjectsPage({
   const dict = getDictionary(locale);
   const ar = locale === "ar";
 
-  const sectors = listSectors();
+  const sectors = await listSectors();
   const sector = searchParams.sector && searchParams.sector !== "all" ? searchParams.sector : undefined;
   const status = searchParams.status && searchParams.status !== "all" ? searchParams.status : undefined;
 
-  let projects = listPublishedProjects(sector);
+  let projects = await listPublishedProjects(sector);
   if (status) projects = projects.filter((p) => p.status === status);
 
   const statuses: Array<{ key: string; label: string }> = [
@@ -241,7 +241,7 @@ function FeaturedProject({
   locale,
   dict,
 }: {
-  project: ReturnType<typeof listPublishedProjects>[number];
+  project: ProjectWithMeta;
   locale: "ar" | "en";
   dict: ReturnType<typeof getDictionary>;
 }) {

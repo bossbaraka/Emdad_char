@@ -22,11 +22,11 @@ export default async function AboutPage({ params: pendingParams }: { params: Pro
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const org = getOrganization();
-  const programs = listPublishedPrograms();
-  const sectors = listSectors();
-  const projects = listPublishedProjects();
-  const impact = impactSummary();
+  const org = await getOrganization();
+  const programs = await listPublishedPrograms();
+  const sectors = await listSectors();
+  const projects = await listPublishedProjects();
+  const impact = await impactSummary();
 
   // Field presence, derived from published project geography rather than a
   // hand-maintained list of place names.

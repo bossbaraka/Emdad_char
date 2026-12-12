@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params: pendingParams }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const params = await pendingParams;
   const locale = isLocale(params.locale) ? params.locale : "ar";
-  const campaign = getCampaignBySlug(params.slug);
+  const campaign = await getCampaignBySlug(params.slug);
   if (!campaign) return {};
   return { title: pick(campaign, "title", locale), description: pick(campaign, "desc", locale).slice(0, 160) };
 }
@@ -33,9 +33,9 @@ export default async function CampaignDetailPage({ params: pendingParams }: { pa
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const campaign = getCampaignBySlug(params.slug);
+  const campaign = await getCampaignBySlug(params.slug);
   if (!campaign) notFound();
-  const project = campaign.project_id ? getProjectById(campaign.project_id) : undefined;
+  const project = campaign.project_id ? await getProjectById(campaign.project_id) : undefined;
   const funded = percent(campaign.raised, campaign.target);
   const days = daysLeft(campaign.deadline);
   const active = campaign.status === "ACTIVE";

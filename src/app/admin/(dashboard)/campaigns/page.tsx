@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminCampaignsPage() {
   const user = await requireUser();
   if (!can(user, "campaigns.manage")) return <Denied />;
-  const campaigns = listAllCampaigns();
+  const campaigns = await listAllCampaigns();
   const active = campaigns.filter((c) => c.status === "ACTIVE");
 
   return (

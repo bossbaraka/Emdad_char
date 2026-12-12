@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     // Publishing is a separately granted capability.
     const published = input.published && can(user, "projects.publish");
 
-    const id = createProject({
+    const id = await createProject({
       title_en: input.titleEn,
       title_ar: input.titleAr,
       desc_en: input.descEn,

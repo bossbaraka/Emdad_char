@@ -201,7 +201,20 @@
   /* Photograph treatment: a hair of desaturation keeps documentary images from
      competing with the interface, and stops them looking colour-graded. */
   .photo { filter: saturate(0.92) contrast(1.02); }
+
+  /* A warmer, more human front door: organic geometry and two quiet color notes,
+     without compromising documentary photography or the bilingual layout. */
+  .home-hero { background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,.86), transparent 48%); }
+  .hero-orb { position: absolute; z-index: -0; pointer-events: none; border-radius: 9999px; filter: blur(1px); }
+  .hero-orb-sun { inset-block-start: 8rem; inset-inline-end: -5rem; width: 15rem; height: 15rem; background: rgba(241,184,75,.11); }
+  .hero-orb-mint { inset-block-end: 1rem; inset-inline-start: -8rem; width: 20rem; height: 20rem; background: rgba(39,185,120,.08); }
+  .hero-photo { border-radius: 47% 47% 3% 3% / 35% 35% 3% 3%; box-shadow: 0 26px 80px -48px rgba(18,38,31,.5); }
+  .campaign-art {
+    background-color: #ead8b7;
+    background-image: radial-gradient(circle at 68% 36%, rgba(255,255,255,.78) 0 8%, transparent 8.5%), radial-gradient(circle at 35% 68%, rgba(39,185,120,.62) 0 12%, transparent 12.5%), radial-gradient(circle at 76% 76%, rgba(221,127,81,.62) 0 17%, transparent 17.5%), linear-gradient(135deg, #f7e9cf 0%, #d8e8dc 48%, #e9c8a9 100%);
+  }
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

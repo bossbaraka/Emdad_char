@@ -43,7 +43,7 @@ export default async function ContactPage({ params: pendingParams }: { params: P
   const locale = isLocale(params.locale) ? params.locale : "ar";
   const dict = getDictionary(locale);
   const ar = locale === "ar";
-  const org = getOrganization();
+  const org = await getOrganization();
 
   return (
     <>

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminVolunteersPage() {
   const user = await requireUser();
   if (!can(user, "volunteers.manage")) return <Denied />;
-  const volunteers = listVolunteers();
+  const volunteers = await listVolunteers();
   const pending = volunteers.filter((v) => v.status === "PENDING").length;
 
   return (

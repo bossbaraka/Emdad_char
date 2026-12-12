@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminProjectsPage() {
   const user = await requireUser();
   if (!can(user, "projects.update")) return <Denied />;
-  const projects = listAllProjects();
+  const projects = await listAllProjects();
 
   const unpublished = projects.filter((p) => !p.published).length;
   const awaitingSpend = projects.filter((p) => p.spent > 0 && p.verified_spent !== 1).length;

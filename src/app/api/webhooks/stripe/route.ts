@@ -27,6 +27,36 @@ function isStripeEvent(value: unknown): value is StripeEventShape {
   );
 }
 
+const MAX_WEBHOOK_BYTES = 1_000_000;
+
+async function readBodyWithinLimit(request: Request): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_WEBHOOK_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(body);
+}
+
 /** The only path that confirms money in local records. */
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -35,12 +65,19 @@ export async function POST(request: Request) {
     return Response.json({ error: "Webhook not configured" }, { status: 503 });
   }
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 1_000_000) {
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader && Number(contentLengthHeader) > MAX_WEBHOOK_BYTES) {
     return Response.json({ error: "Payload too large" }, { status: 413 });
   }
 
-  const rawBody = await request.text();
+  let rawBody: string;
+  try {
+    const body = await readBodyWithinLimit(request);
+    if (body === null) return Response.json({ error: "Payload too large" }, { status: 413 });
+    rawBody = body;
+  } catch {
+    return Response.json({ error: "Malformed payload" }, { status: 400 });
+  }
   const verification = verifyWebhookSignature(rawBody, request.headers.get("stripe-signature"), secret);
   if (!verification.valid) {
     console.warn("[stripe] rejected webhook:", verification.reason);

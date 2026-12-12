@@ -20,8 +20,8 @@ export default async function AdminBeneficiariesPage() {
 
   recordAudit({ userId: user.id, userEmail: user.email, action: "beneficiaries.viewed", entity: "beneficiary" });
 
-  const rows = listBeneficiaries(200);
-  const stats = aggregateBeneficiaryStats();
+  const rows = await listBeneficiaries(200);
+  const stats = await aggregateBeneficiaryStats();
 
   return (
     <AdminShell
