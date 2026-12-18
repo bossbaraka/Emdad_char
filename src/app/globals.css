@@ -1,5 +1,6 @@
 @import "@fontsource-variable/readex-pro";
 @import "@fontsource-variable/onest";
+@import "lenis/dist/lenis.css";
 
 @tailwind base;
 @tailwind components;

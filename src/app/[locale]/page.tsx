@@ -5,6 +5,7 @@ import { formatMoney, formatNumber, percent } from "@/lib/money";
 import { SectionIntro, ProgressBar, Stat, Container } from "@/components/ui";
 import { ProgramRow, ArticleEntry, CampaignRecord } from "@/components/cards";
 import { Reveal } from "@/components/motion";
+import { Spotlight } from "@/components/creative-effects";
 import { ArrowRight } from "@/components/icons";
 import { listActiveCampaigns } from "@/modules/campaigns/service";
 import { listPublishedPrograms } from "@/modules/programs/service";
@@ -63,6 +64,7 @@ export default async function HomePage({
     <>
       {/* ================================ HERO ================================ */}
       <section className="home-hero relative isolate overflow-hidden bg-[#F8F5EE] text-ink">
+        <Spotlight />
         <div aria-hidden="true" className="hero-orb hero-orb-sun" />
         <div aria-hidden="true" className="hero-orb hero-orb-mint" />
         <div className="relative mx-auto max-w-content px-5 pb-12 pt-5 sm:px-8 sm:pb-16 lg:px-10 lg:pb-20">

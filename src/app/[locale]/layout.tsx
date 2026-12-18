@@ -6,6 +6,7 @@ import { getOrganization } from "@/modules/organization/service";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ScrollButtons, ScrollProgress } from "@/components/motion";
+import { SmoothScroll } from "@/components/creative-effects";
 
 export function generateStaticParams() {
   return [{ locale: "ar" }, { locale: "en" }];
@@ -42,7 +43,15 @@ export default async function LocaleLayout({
   return (
     <div lang={locale} dir={direction(locale)} className="flex min-h-screen flex-col">
           <ScrollProgress />
+          <SmoothScroll />
           <SiteHeader locale={locale} dict={dict} />
+          {!process.env.DATABASE_URL && (
+            <aside role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs leading-relaxed text-amber-950">
+              {locale === "ar"
+                ? "نسخة عرض تجريبية — الأرقام والمحتوى تقديرية للتوضيح وليست بيانات تشغيلية معتمدة."
+                : "Preview mode — figures and content are illustrative estimates, not verified operational data."}
+            </aside>
+          )}
           <main id="main" className="flex-1">
             {children}
           </main>
