@@ -90,7 +90,7 @@ export function ContactForm({ dict, locale }: { dict: Dictionary; locale: Locale
         <textarea id="inq-message" name="message" rows={6} className="field resize-y" required minLength={10} />
       </Field>
       {status === "error" && (
-        <p className="border-s-2 border-rose-600 bg-rose-50 px-3 py-2 text-small text-rose-900" role="alert">
+        <p className="border-s-2 border-accent-600 bg-accent-50 px-3 py-2 text-small text-accent-900" role="alert">
           {message}
         </p>
       )}
@@ -155,7 +155,7 @@ export function VolunteerForm({ dict }: { dict: Dictionary }) {
         <textarea id="vol-skills" name="skills" rows={4} className="field resize-y" />
       </Field>
       {status === "error" && (
-        <p className="border-s-2 border-rose-600 bg-rose-50 px-3 py-2 text-small text-rose-900" role="alert">
+        <p className="border-s-2 border-accent-600 bg-accent-50 px-3 py-2 text-small text-accent-900" role="alert">
           {error}
         </p>
       )}

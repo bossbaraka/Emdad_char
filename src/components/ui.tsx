@@ -176,7 +176,7 @@ const pillTones = {
   neutral: "bg-sand text-ink-soft",
   success: "bg-brand-50 text-brand-700",
   warning: "bg-ochre-50 text-ochre-700",
-  danger: "bg-rose-50 text-rose-800",
+  danger: "bg-accent-50 text-accent-800",
   info: "bg-sky-50 text-brand-700",
   brand: "bg-brand-600 text-white",
   outline: "border border-rule text-ink-soft",

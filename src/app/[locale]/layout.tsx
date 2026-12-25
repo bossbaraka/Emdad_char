@@ -45,13 +45,6 @@ export default async function LocaleLayout({
           <ScrollProgress />
           <SmoothScroll />
           <SiteHeader locale={locale} dict={dict} />
-          {!process.env.DATABASE_URL && (
-            <aside role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs leading-relaxed text-amber-950">
-              {locale === "ar"
-                ? "نسخة عرض تجريبية — الأرقام والمحتوى تقديرية للتوضيح وليست بيانات تشغيلية معتمدة."
-                : "Preview mode — figures and content are illustrative estimates, not verified operational data."}
-            </aside>
-          )}
           <main id="main" className="flex-1">
             {children}
           </main>
