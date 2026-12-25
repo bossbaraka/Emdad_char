@@ -16,8 +16,6 @@ const copy = {
     skip: "Skip to content",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    reports: "Reports",
-    impact: "Impact",
     contact: "Contact",
     media: "Media enquiries",
     transparency: "Published documents",
@@ -30,8 +28,6 @@ const copy = {
     skip: "تخطَّ إلى المحتوى",
     openMenu: "فتح القائمة",
     closeMenu: "إغلاق القائمة",
-    reports: "التقارير",
-    impact: "الأثر",
     contact: "تواصل",
     media: "للاستفسارات الإعلامية",
     transparency: "الوثائق المنشورة",
@@ -76,6 +72,7 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
 
   // A deliberate two-tier map: what we do, what we publish, how to act.
   const primary = [
+    { href: `/${locale}`, label: dict.nav.home },
     { href: `/${locale}/about`, label: dict.nav.about },
     { href: `/${locale}/programs`, label: dict.nav.programs },
     { href: `/${locale}/projects`, label: dict.nav.projects },
@@ -83,11 +80,11 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
     { href: `/${locale}/impact`, label: dict.nav.impact },
     { href: `/${locale}/reports`, label: dict.nav.reports },
     { href: `/${locale}/news`, label: dict.nav.news },
+    { href: `/${locale}/partners`, label: dict.nav.partners },
+    { href: `/${locale}/get-involved`, label: dict.nav.getInvolved },
   ];
 
   const secondary = [
-    { href: `/${locale}/partners`, label: dict.nav.partners },
-    { href: `/${locale}/get-involved`, label: dict.nav.getInvolved },
     { href: `/${locale}/contact`, label: dict.nav.contact },
   ];
 
@@ -110,8 +107,6 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
             {t.transparency}
           </p>
           <nav aria-label={t.transparency} className="flex items-center gap-5">
-            <Link href={`/${locale}/reports`} className="hover:text-brand-700 hover:underline">{t.reports}</Link>
-            <Link href={`/${locale}/impact`} className="hover:text-brand-700 hover:underline">{t.impact}</Link>
             <Link href={`/${locale}/contact`} className="hover:text-brand-700 hover:underline">{t.contact}</Link>
             <span aria-hidden="true" className="h-3 w-px bg-rule" />
             <Link
@@ -145,7 +140,7 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
           </Link>
 
           <nav aria-label={t.mainNav} className="hidden lg:block">
-            <ul className="flex items-center gap-6">
+            <ul className="flex items-center gap-5">
               {primary.map((link) => (
                 <li key={link.href}>
                   <Link

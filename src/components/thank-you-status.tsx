@@ -61,10 +61,10 @@ export function ThankYouStatus({ locale, dict, donationId }: { locale: Locale; d
         <span
           className={`pill ${
             status === "SUCCEEDED"
-              ? "bg-emerald-100 text-emerald-800"
+              ? "bg-brand-100 text-brand-800"
               : status === "FAILED"
-                ? "bg-rose-100 text-rose-800"
-                : "bg-amber-100 text-amber-800"
+                ? "bg-accent-100 text-accent-800"
+                : "bg-ochre-100 text-ochre-700"
           }`}
         >
           {label}

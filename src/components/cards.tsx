@@ -215,7 +215,7 @@ export function CampaignRecord({
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/5 bg-white shadow-[0_18px_50px_-38px_rgba(20,40,30,.38)] transition-shadow duration-300 hover:shadow-[0_24px_60px_-35px_rgba(20,40,30,.32)]">
-      <Link href={href} className="relative block aspect-[16/9] overflow-hidden bg-[#F3E8D4]">
+      <Link href={href} className="relative block aspect-[16/9] overflow-hidden bg-sky-100">
         {campaign.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={campaign.image_url} alt="" className="photo h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />

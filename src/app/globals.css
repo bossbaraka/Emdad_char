@@ -1,5 +1,14 @@
-@import "@fontsource-variable/readex-pro";
-@import "@fontsource-variable/onest";
+@import url('https://db.onlinewebfonts.com/c/6184b9bbcb2982ca518dc0c37b9d3199?family=HelveticaNeueLT+Arabic+55+Roman');
+@import "@fontsource/cairo/300.css";
+@import "@fontsource/cairo/400.css";
+@import "@fontsource/cairo/500.css";
+@import "@fontsource/cairo/600.css";
+@import "@fontsource/cairo/700.css";
+@import "@fontsource/cairo/800.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 @import "lenis/dist/lenis.css";
 
 @tailwind base;
@@ -7,13 +16,13 @@
 @tailwind utilities;
 
 /*
- * EMDAD institutional stylesheet.
+ * EMDAD × Deniz Feneri (Bi A'yunina) restyle.
  *
  * Principles encoded here:
- *  1. Rules over shadows. Structure is drawn with 1px hairlines and alignment,
+ *  1. One action colour. Deep navy #002E54 is reserved for CTAs and emphasis; blue
+ *     #005D9F carries navigation, links and headings.
+ *  2. Rules over shadows. Structure is drawn with 1px hairlines and alignment,
  *     not with floating cards and elevation.
- *  2. One accent. Royal Oasis Blue #1B3A63 is the only saturated interface
- *     colour; verified/awaiting states use a single muted ochre, nothing else.
  *  3. Editorial rhythm. Sections open with a numbered rule and a left-aligned
  *     heading column; there is no centre-aligned section stack.
  *  4. Arabic first. Logical properties (start/end, ms/me, ps/pe) throughout so
@@ -22,14 +31,15 @@
 
 @layer base {
   :root {
-    /* Readex Pro supplies the Arabic glyphs; Onest gives Latin copy a less generic, editorial voice. */
-    --font-sans: "Onest Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Onest Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-latin: "Onest Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
-    --rule: #dcd8ce;
+    /* Helvetica Neue LT Arabic is the reference site's Arabic face; Cairo is a
+       near-identical free fallback bundled locally, and Inter carries Latin runs. */
+    --font-sans: "HelveticaNeueLT Arabic 55 Roman", "Cairo", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "HelveticaNeueLT Arabic 55 Roman", "Cairo", ui-sans-serif, system-ui, sans-serif;
+    --font-latin: "Inter", "Cairo", ui-sans-serif, system-ui, sans-serif;
+    --rule: #e6ecf2;
     --rule-cool: #d6dee7;
     /* Tabular figures for every monetary and beneficiary figure on the site. */
-    --num: "Onest Variable", "Readex Pro Variable", ui-sans-serif, sans-serif;
+    --num: "Inter", "Cairo", ui-sans-serif, sans-serif;
   }
 
   html {
@@ -40,7 +50,7 @@
   body {
     @apply bg-paper text-ink antialiased;
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.7;
     text-rendering: optimizeLegibility;
   }
@@ -52,8 +62,8 @@
   }
 
   ::selection {
-    background: #d9e6f4;
-    color: #0b1e36;
+    background: #e5f0f9;
+    color: #002e54;
   }
 
   /* A single, unmistakable focus treatment: navy ring, offset, works on light
@@ -66,7 +76,7 @@
   .on-dark :focus-visible,
   .on-dark:focus-visible,
   [data-surface="dark"] :focus-visible {
-    outline-color: #d9e6f4;
+    outline-color: #e5f0f9;
   }
 
   /* Numerals: tabular in tables and money rows, lining everywhere. */
@@ -109,25 +119,27 @@
   .section-pad { @apply py-14 sm:py-20 lg:py-24; }
 
   .kicker {
-    @apply flex items-baseline gap-2.5 text-kicker font-semibold uppercase text-brand-600;
+    @apply flex items-baseline gap-2.5 text-kicker font-semibold uppercase text-accent-600;
   }
   .kicker-num {
     @apply tabular text-clay-400;
   }
 
   .h1 { @apply font-display text-h1 font-semibold tracking-tight text-ink sm:text-display; }
-  .h2 { @apply font-display text-h2 font-semibold tracking-tight text-ink; }
+  .h2 { @apply font-display text-h2 font-semibold tracking-tight text-brand-600; }
   .h3 { @apply font-display text-h3 font-semibold tracking-tight text-ink; }
   .h4 { @apply font-display text-h4 font-semibold text-ink; }
   .lede { @apply text-lede text-ink-soft; }
-  .eyebrow { @apply text-kicker font-semibold uppercase text-brand-600; }
+  .eyebrow { @apply text-kicker font-semibold uppercase text-accent-600; }
 
   /* ---------- Buttons ---------- */
-  /* Squared (2px), solid, no pill geometry, no gradient, no icon clutter. */
+  /* Solid, softly rounded (~10px) like the reference: red action, blue links,
+     no pill geometry, no gradient, no icon clutter. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-card border border-transparent px-5 py-3 text-small font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-45;
+    @apply inline-flex items-center justify-center gap-2 rounded-card border border-transparent px-6 py-3 text-base font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-45;
   }
-  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+  .btn-primary { @apply btn bg-accent-600 text-white hover:bg-accent-700; }
+  .btn-accent { @apply btn bg-accent-600 text-white hover:bg-accent-700; }
   .btn-secondary { @apply btn border-brand-600 bg-transparent text-brand-700 hover:bg-brand-600 hover:text-white; }
   .btn-ghost { @apply btn border-rule bg-transparent text-ink-soft hover:border-brand-600 hover:text-brand-700; }
   .btn-quiet { @apply btn bg-transparent px-0 text-brand-700 underline-offset-4 hover:underline; }
@@ -170,7 +182,7 @@
     @apply border-b border-ink/15 py-2.5 pe-4 text-start align-bottom text-kicker font-semibold uppercase text-ink-muted;
   }
   .table-editorial tbody td { @apply border-b border-rule py-3.5 pe-4 align-top; }
-  .table-editorial tbody tr:hover { background: rgba(237, 234, 226, 0.45); }
+  .table-editorial tbody tr:hover { background: rgba(229, 240, 249, 0.45); }
   .table-editorial .num { @apply tabular text-end whitespace-nowrap; }
 
   /* ---------- Verification markers ---------- */
@@ -203,16 +215,16 @@
      competing with the interface, and stops them looking colour-graded. */
   .photo { filter: saturate(0.92) contrast(1.02); }
 
-  /* A warmer, more human front door: organic geometry and two quiet color notes,
-     without compromising documentary photography or the bilingual layout. */
-  .home-hero { background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,.86), transparent 48%); }
+  /* The front door mirrors the reference: pale blue-grey field, one soft glow
+     and a crisply rounded photograph. Documentary photography untouched. */
+  .home-hero { background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,.9), transparent 52%); }
   .hero-orb { position: absolute; z-index: -0; pointer-events: none; border-radius: 9999px; filter: blur(1px); }
-  .hero-orb-sun { inset-block-start: 8rem; inset-inline-end: -5rem; width: 15rem; height: 15rem; background: rgba(241,184,75,.11); }
-  .hero-orb-mint { inset-block-end: 1rem; inset-inline-start: -8rem; width: 20rem; height: 20rem; background: rgba(39,185,120,.08); }
-  .hero-photo { border-radius: 47% 47% 3% 3% / 35% 35% 3% 3%; box-shadow: 0 26px 80px -48px rgba(18,38,31,.5); }
+  .hero-orb-sun { inset-block-start: 8rem; inset-inline-end: -5rem; width: 15rem; height: 15rem; background: rgba(8,156,244,.09); }
+  .hero-orb-mint { inset-block-end: 1rem; inset-inline-start: -8rem; width: 20rem; height: 20rem; background: rgba(0,46,84,.07); }
+  .hero-photo { border-radius: 15px; box-shadow: 0 26px 80px -48px rgba(0,41,75,.55); }
   .campaign-art {
-    background-color: #ead8b7;
-    background-image: radial-gradient(circle at 68% 36%, rgba(255,255,255,.78) 0 8%, transparent 8.5%), radial-gradient(circle at 35% 68%, rgba(39,185,120,.62) 0 12%, transparent 12.5%), radial-gradient(circle at 76% 76%, rgba(221,127,81,.62) 0 17%, transparent 17.5%), linear-gradient(135deg, #f7e9cf 0%, #d8e8dc 48%, #e9c8a9 100%);
+    background-color: #eaf2fa;
+    background-image: radial-gradient(circle at 68% 36%, rgba(255,255,255,.9) 0 8%, transparent 8.5%), radial-gradient(circle at 35% 68%, rgba(8,156,244,.55) 0 12%, transparent 12.5%), radial-gradient(circle at 76% 76%, rgba(0,93,159,.5) 0 17%, transparent 17.5%), linear-gradient(135deg, #f4f9fd 0%, #d4e6f4 48%, #e6ecf2 100%);
   }
 }
 

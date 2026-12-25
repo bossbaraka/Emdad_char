@@ -63,14 +63,14 @@ export default async function HomePage({
   return (
     <>
       {/* ================================ HERO ================================ */}
-      <section className="home-hero relative isolate overflow-hidden bg-[#F8F5EE] text-ink">
+      <section className="home-hero relative isolate overflow-hidden bg-hero text-ink">
         <Spotlight />
         <div aria-hidden="true" className="hero-orb hero-orb-sun" />
         <div aria-hidden="true" className="hero-orb hero-orb-mint" />
         <div className="relative mx-auto max-w-content px-5 pb-12 pt-5 sm:px-8 sm:pb-16 lg:px-10 lg:pb-20">
           <div className="mb-7 flex items-center justify-between gap-4 border-b border-ink/10 pb-4">
-            <p className="kicker !text-brand-700">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#27B978]" />
+            <p className="kicker">
+              <span className="inline-block h-2 w-2 rounded-full bg-accent-600" />
               {ar ? "إغاثة بكرامة، وأثر يُوثّق" : "Relief with dignity. Impact you can trace."}
             </p>
             <span className="hidden rounded-full border border-ink/10 bg-white/70 px-3 py-1 text-[11px] font-medium text-ink-soft sm:inline-flex">
@@ -90,8 +90,8 @@ export default async function HomePage({
               }
               className="photo hero-photo absolute inset-0 h-full w-full object-cover"
             />
-            <span aria-hidden="true" className="absolute -end-3 top-10 h-16 w-16 rounded-full border-[10px] border-[#F1B84B]/80 sm:end-3 sm:h-20 sm:w-20" />
-            <span aria-hidden="true" className="absolute -start-3 bottom-20 h-4 w-4 rounded-full bg-[#27B978] ring-8 ring-white/60" />
+            <span aria-hidden="true" className="absolute -end-3 top-10 h-16 w-16 rounded-full border-[10px] border-brand-400/80 sm:end-3 sm:h-20 sm:w-20" />
+            <span aria-hidden="true" className="absolute -start-3 bottom-20 h-4 w-4 rounded-full bg-accent-600 ring-8 ring-white/60" />
             <figure className="absolute end-3 top-8 z-10 w-[34%] max-w-[210px] overflow-hidden rounded-2xl border-4 border-white bg-white shadow-[0_18px_45px_-20px_rgba(12,30,24,.45)] sm:end-8 sm:top-12 sm:rounded-3xl sm:border-[6px]">
               {/* Existing, independently credited field photograph; no synthetic or stock imagery. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
