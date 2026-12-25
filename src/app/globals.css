@@ -19,7 +19,7 @@
  * EMDAD × Deniz Feneri (Bi A'yunina) restyle.
  *
  * Principles encoded here:
- *  1. One action colour. Red #E31E27 is reserved for CTAs and emphasis; blue
+ *  1. One action colour. Deep navy #002E54 is reserved for CTAs and emphasis; blue
  *     #005D9F carries navigation, links and headings.
  *  2. Rules over shadows. Structure is drawn with 1px hairlines and alignment,
  *     not with floating cards and elevation.
@@ -220,7 +220,7 @@
   .home-hero { background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,.9), transparent 52%); }
   .hero-orb { position: absolute; z-index: -0; pointer-events: none; border-radius: 9999px; filter: blur(1px); }
   .hero-orb-sun { inset-block-start: 8rem; inset-inline-end: -5rem; width: 15rem; height: 15rem; background: rgba(8,156,244,.09); }
-  .hero-orb-mint { inset-block-end: 1rem; inset-inline-start: -8rem; width: 20rem; height: 20rem; background: rgba(227,30,39,.06); }
+  .hero-orb-mint { inset-block-end: 1rem; inset-inline-start: -8rem; width: 20rem; height: 20rem; background: rgba(0,46,84,.07); }
   .hero-photo { border-radius: 15px; box-shadow: 0 26px 80px -48px rgba(0,41,75,.55); }
   .campaign-art {
     background-color: #eaf2fa;

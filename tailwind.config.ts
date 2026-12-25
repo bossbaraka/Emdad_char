@@ -4,10 +4,11 @@ import type { Config } from "tailwindcss";
  * EMDAD design tokens — Deniz Feneri "Bi A'yunina" reference palette.
  *
  * Measured from https://orphans.denizfeneri.org (frontend/css/style.css):
- * red #E31E27 is the single action colour (CTAs, kickers, stat figures),
  * blue #005D9F carries navigation, links and section headings, bright blue
  * #089CF4 accents programme titles, and the navy band #00294B–#002E54 anchors
- * the footer and dark sections. Surfaces are white pages alternating with the
+ * the footer and dark sections. The action colour — CTAs, kickers and stat
+ * figures — is the deep navy #002E54 (user-selected replacement for red).
+ * Surfaces are white pages alternating with the
  * pale-blue #F7F9FC; the front door sits on #E6ECF2.
  *
  * Compatibility aliases (`cream`, `linen`, `line`) are retained because the
@@ -52,16 +53,16 @@ export default {
         hero: "#E6ECF2", // pale blue-grey front-door field (reference section_home)
         // The single action colour: red, reserved for CTAs and emphasis.
         accent: {
-          50: "#FCEBEC",
-          100: "#F8D2D5",
-          200: "#F4B7BB",
-          300: "#EF8E94",
-          400: "#E7424C",
-          500: "#E31E27", // main-colour — primary action
-          600: "#E31E27",
-          700: "#C01620",
-          800: "#920B12",
-          900: "#7A0E16",
+          50: "#EEF3F8",
+          100: "#DCE6F0",
+          200: "#B9CDDD",
+          300: "#8FAFC7",
+          400: "#5F89AB",
+          500: "#2E587E",
+          600: "#002E54", // deep navy — the single action colour (CTAs, kickers, figures)
+          700: "#00243F",
+          800: "#001A2E",
+          900: "#00101F",
         },
         // Retained for verification states in the records views.
         ochre: { 50: "#f8f3e8", 100: "#efe3c6", 600: "#8a6a26", 700: "#6d531e" },
