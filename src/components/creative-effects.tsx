@@ -39,7 +39,7 @@ export function Spotlight({ className = "" }: { className?: string }) {
   const y = useMotionValue(-500);
   const smoothX = useSpring(x, { stiffness: 120, damping: 24, mass: 0.5 });
   const smoothY = useSpring(y, { stiffness: 120, damping: 24, mass: 0.5 });
-  const background = useMotionTemplate`radial-gradient(360px circle at ${smoothX}px ${smoothY}px, rgba(39, 121, 103, 0.10), transparent 72%)`;
+  const background = useMotionTemplate`radial-gradient(360px circle at ${smoothX}px ${smoothY}px, rgba(0, 93, 159, 0.08), transparent 72%)`;
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {

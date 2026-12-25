@@ -63,13 +63,13 @@ export default async function HomePage({
   return (
     <>
       {/* ================================ HERO ================================ */}
-      <section className="home-hero relative isolate overflow-hidden bg-[#F8F5EE] text-ink">
+      <section className="home-hero relative isolate overflow-hidden bg-hero text-ink">
         <Spotlight />
         <div aria-hidden="true" className="hero-orb hero-orb-sun" />
         <div aria-hidden="true" className="hero-orb hero-orb-mint" />
         <div className="relative mx-auto max-w-content px-5 pb-12 pt-5 sm:px-8 sm:pb-16 lg:px-10 lg:pb-20">
           <div className="mb-7 flex items-center justify-between gap-4 border-b border-ink/10 pb-4">
-            <p className="kicker !text-brand-700">
+            <p className="kicker">
               <span className="inline-block h-2 w-2 rounded-full bg-[#27B978]" />
               {ar ? "إغاثة بكرامة، وأثر يُوثّق" : "Relief with dignity. Impact you can trace."}
             </p>
